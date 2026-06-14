@@ -15,7 +15,6 @@ __pycache__/
 
 # University-provided sample reference files (copyrighted, not authored by user)
 documentation/TODO_BE_SUBMITTED/SAMPLE/
-Doc/
 
 # Claude Code local settings (personal paths, not project-level)
 .claude/settings.local.json
