@@ -44,7 +44,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Generated three new thesis architecture diagrams (`pipeline_overview.png`, `model_architecture.png`, `variant_ab_comparison.png`) via `generate_thesis_diagrams.py` and saved to `thesis_figures/architecture/` — these cover the high-level pipeline overview, the full NS-Residual LSTM encoder-decoder internals, and the Variant A vs Variant B side-by-side contrast (2026-05-30)
 - Created `thesis_figures/` directory with six subfolders (eda, ns_framework, architecture, results, training, analysis) and copied all 39 existing PNG figures into their respective groups to support thesis \includegraphics references (2026-05-30)
 
-- Initialised a Git repository (`main` branch) and created `.gitignore` excluding `venv/`, `__pycache__/`, `*.Zone.Identifier`, `.idea/`, `documentation/TODO_BE_SUBMITTED/SAMPLE/`, `Doc/`, and `.claude/settings.local.json`; staged 456 project files in the initial commit in preparation for publishing to GitHub (2026-06-14)
+- Initialised a Git repository (`main` branch) and created `.gitignore` excluding `venv/`, `__pycache__/`, `*.Zone.Identifier`, `.idea/`, `documentation/TODO_BE_SUBMITTED/SAMPLE/`, and `.claude/settings.local.json`; staged 521 project files (including model weights and thesis) in the initial commit in preparation for publishing to GitHub (2026-06-14)
+- Restored `Doc/Thesis/` to the repository after verifying it contains the author's own compiled thesis (NS-Residual LSTM, student 239169C G.E.U. Perera) — had been incorrectly excluded due to unfilled UoM template placeholders (protein keywords/images) that don't reflect the actual thesis content (2026-06-14)
 
 ### Changed
 - Increased Variant A lookback window from 30 to 60 trading days to better capture medium-term monetary policy dynamics; output routed to `model_output_varA_arch_w60/` to preserve existing w30 results for comparison (2026-05-30)
