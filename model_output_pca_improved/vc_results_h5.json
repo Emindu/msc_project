@@ -1,0 +1,9 @@
+{
+  "horizon": 5,
+  "vc_rmse": 11.0723,
+  "dns_rmse": 11.8435,
+  "rw_rmse": 4.672,
+  "vc_beats_rw": false,
+  "vc_beats_dns": true,
+  "epochs": 83
+}

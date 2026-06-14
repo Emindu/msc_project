@@ -1,0 +1,160 @@
+{
+  "horizons": [
+    {
+      "horizon": 1,
+      "model_rmse": 5.4657,
+      "rw_rmse": 3.9224,
+      "ns_rmse": 4.1914,
+      "improvement_vs_rw": -39.35,
+      "improvement_vs_ns": -30.4,
+      "improvement": -39.35,
+      "epochs_run": 41,
+      "beats_rw": false,
+      "beats_ns": false,
+      "factors": {
+        "level": {
+          "mean": -0.2464,
+          "std": 0.2521
+        },
+        "slope": {
+          "mean": -0.0448,
+          "std": 0.6342
+        },
+        "curvature": {
+          "mean": 0.3743,
+          "std": 0.2543
+        }
+      }
+    },
+    {
+      "horizon": 5,
+      "model_rmse": 5.4016,
+      "rw_rmse": 4.9099,
+      "ns_rmse": 4.8302,
+      "improvement_vs_rw": -10.01,
+      "improvement_vs_ns": -11.83,
+      "improvement": -10.01,
+      "epochs_run": 51,
+      "beats_rw": false,
+      "beats_ns": false,
+      "factors": {
+        "level": {
+          "mean": -0.3882,
+          "std": 0.112
+        },
+        "slope": {
+          "mean": 0.1061,
+          "std": 0.286
+        },
+        "curvature": {
+          "mean": -0.1005,
+          "std": 0.444
+        }
+      }
+    },
+    {
+      "horizon": 10,
+      "model_rmse": 5.6108,
+      "rw_rmse": 5.1192,
+      "ns_rmse": 4.9543,
+      "improvement_vs_rw": -9.6,
+      "improvement_vs_ns": -13.25,
+      "improvement": -9.6,
+      "epochs_run": 41,
+      "beats_rw": false,
+      "beats_ns": false,
+      "factors": {
+        "level": {
+          "mean": 0.5505,
+          "std": 0.1315
+        },
+        "slope": {
+          "mean": 0.2545,
+          "std": 0.1993
+        },
+        "curvature": {
+          "mean": 0.3794,
+          "std": 0.4147
+        }
+      }
+    },
+    {
+      "horizon": 15,
+      "model_rmse": 5.5834,
+      "rw_rmse": 5.4484,
+      "ns_rmse": 5.2027,
+      "improvement_vs_rw": -2.48,
+      "improvement_vs_ns": -7.32,
+      "improvement": -2.48,
+      "epochs_run": 40,
+      "beats_rw": false,
+      "beats_ns": false,
+      "factors": {
+        "level": {
+          "mean": 0.0263,
+          "std": 0.3103
+        },
+        "slope": {
+          "mean": -0.2038,
+          "std": 0.6286
+        },
+        "curvature": {
+          "mean": -0.4373,
+          "std": 0.249
+        }
+      }
+    },
+    {
+      "horizon": 20,
+      "model_rmse": 6.3468,
+      "rw_rmse": 5.632,
+      "ns_rmse": 5.4376,
+      "improvement_vs_rw": -12.69,
+      "improvement_vs_ns": -16.72,
+      "improvement": -12.69,
+      "epochs_run": 36,
+      "beats_rw": false,
+      "beats_ns": false,
+      "factors": {
+        "level": {
+          "mean": 0.3989,
+          "std": 0.413
+        },
+        "slope": {
+          "mean": -0.0422,
+          "std": 0.3097
+        },
+        "curvature": {
+          "mean": 0.4343,
+          "std": 0.0178
+        }
+      }
+    },
+    {
+      "horizon": 30,
+      "model_rmse": 6.5554,
+      "rw_rmse": 6.3716,
+      "ns_rmse": 5.9214,
+      "improvement_vs_rw": -2.88,
+      "improvement_vs_ns": -10.71,
+      "improvement": -2.88,
+      "epochs_run": 34,
+      "beats_rw": false,
+      "beats_ns": false,
+      "factors": {
+        "level": {
+          "mean": -0.4855,
+          "std": 0.3824
+        },
+        "slope": {
+          "mean": 0.2473,
+          "std": 0.1705
+        },
+        "curvature": {
+          "mean": -0.0019,
+          "std": 0.4605
+        }
+      }
+    }
+  ]
+}

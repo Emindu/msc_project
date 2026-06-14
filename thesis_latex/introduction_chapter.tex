@@ -1,0 +1,41 @@
+% ============================================================
+%  Chapter: Introduction
+%  Project: NS-Residual LSTM — Yield Curve Forecasting
+%  Author : G E U Perera | 239169C | Dept. of CSE, UoM
+% ============================================================
+
+\chapter{Introduction}
+
+Government bonds are debt instruments issued by sovereign states to finance public expenditure. The relationship between the yield (annualised return) of a government bond and its time to maturity defines the \textit{yield curve}, or term structure of interest rates \citep{fabozzi2005fixed}. At any point in time, the yield curve can be represented as a vector $\mathbf{y}_t = [y_t(\tau_1), \ldots, y_t(\tau_N)]^\top$, where $y_t(\tau)$ is the yield for maturity $\tau$ on day $t$.
+
+The yield curve is one of the most closely monitored indicators in macroeconomics and finance \citep{diebold2006forecasting}. It encodes market expectations about future interest rates, inflation, and economic growth. Central banks use it to calibrate monetary policy; commercial banks use it to price loans and manage interest-rate risk; pension funds use it to discount long-duration liabilities. In developing economies such as Sri Lanka, where government borrowing constitutes a significant share of domestic financial activity, accurate yield curve forecasting is directly relevant to debt management and financial stability \citep{cbsl2023annual}.
+
+Errors in yield curve forecasting carry real economic consequences. Underestimating future interest rates causes institutions to underprice risk, leading to misallocation of capital. Overestimating them results in excessive hedging costs and distorted fiscal planning. Sri Lanka's 2022 sovereign debt crisis, which triggered a sharp and sustained inversion of the yield curve, illustrates how abrupt structural shifts can invalidate models calibrated on normal-market data \citep{imf2023srilanka}.
+
+Traditional parametric approaches, such as the Nelson-Siegel model \citep{nelson1987parsimonious} and its dynamic extension \citep{diebold2006forecasting}, are interpretable and parsimonious but impose rigid assumptions on curve shape and linear factor dynamics that break down during periods of extreme volatility. Deep learning methods such as Long Short-Term Memory networks \citep{hochreiter1997long} can capture non-linear dynamics without parametric constraints, but are prone to overfitting on the limited historical record available for emerging bond markets. Sri Lanka's electronic trading data extends reliably only from 2010, yielding fewer than 4{,}000 trading days — insufficient for high-capacity neural networks trained without structural priors. A hybrid architecture that combines the Nelson-Siegel structural prior with a neural residual correction offers a principled resolution to this bias-variance trade-off \citep{lee2023deep, kauffmann2022forecasting}.
+
+\section{Research Objectives}
+
+The specific objectives of this research are:
+
+\begin{enumerate}
+    \item To evaluate why purely parametric models (Nelson-Siegel/DNS) and purely data-driven models individually fail to capture Sri Lanka's yield curve dynamics.
+    \item To design and implement a hybrid DNS + LSTM architecture that decomposes yield forecasting into a structural DNS component and a learnable residual.
+    \item To benchmark the proposed model across multiple forecast horizons against the Random Walk and Static Nelson-Siegel model using RMSE and the Diebold-Mariano test \citep{diebold1995comparing}.
+    \item To conduct an ablation study on encoder architecture choice and lookback window length to identify the most material design decisions.
+\end{enumerate}
+
+\section{Contributions}
+
+The main contributions of this work are:
+
+\begin{itemize}
+    \item A hybrid \textbf{NS-Residual LSTM} architecture for Sri Lanka government bond yield curve forecasting, achieving statistically significant RMSE improvements over the Static Nelson-Siegel benchmark at four of six forecast horizons ($p < 0.01$, Diebold-Mariano test).
+    \item A systematic multi-architecture comparison of six encoder designs under direct yield prediction, providing empirical evidence for the superiority of gated recurrent encoders on this task.
+    \item A lookback window ablation showing that the optimal context length is architecture-dependent: 60 days for gated recurrent direct-yield models, 30 days for the residual-based model.
+    \item The first application of hybrid Nelson-Siegel deep learning to Sri Lanka, a market characterised by data sparsity and a documented 2022 sovereign debt crisis.
+\end{itemize}
+
+\section{Thesis Structure}
+
+Chapter~2 reviews the literature on yield curve modelling. Chapter~3 describes the dataset and preprocessing pipeline. Chapter~4 presents the proposed architecture and competing models. Chapter~5 reports the empirical results. Chapter~6 discusses findings and limitations. Chapter~7 concludes with directions for future research.

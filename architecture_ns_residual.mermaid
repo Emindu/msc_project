@@ -1,0 +1,93 @@
+flowchart TD
+    subgraph RAW["RAW INPUT  ·  30-day look-back window"]
+        RY["Historical Yields\nX  ∈ ℝ^{30 × 12}\n12 maturities · 0.25Y to 15Y"]
+    end
+
+    subgraph PREPROC["PRE-PROCESSING"]
+        CS["Cubic Spline Imputation\n(cross-maturity, per day)"]
+        YS["MinMaxScaler  →  [−1, 1]\n(fit on train split)"]
+        NSF["NS Factor Extraction\nOLS per day:\nβ = argmin ‖y − A_NS β‖²\nA_NS = Nelson-Siegel loadings(λ)"]
+        FSC["StandardScaler\n(fit on train NS factors)"]
+    end
+
+    subgraph DNSPAR["DNS PARALLEL PATH  ·  VAR(1) h-step forecast"]
+        direction LR
+        VAR["VAR(1) fit on train factors\nF[t+1] = A·F[t] + c"]
+        AH["h-step operator\nA^h, c_h\n(one per horizon)"]
+        DNSf["f̂[t+h] = A^h · f[t] + c_h\n(forecast NS factors)"]
+        DNSy["ŷ_DNS[t+h] = A_NS · f̂[t+h]\n(12-dim yield forecast, % space)"]
+    end
+
+    subgraph CONCAT["AUGMENTED INPUT  ·  per time step"]
+        CAT["Concatenate at each of 30 steps:\n[scaled_yield ∈ ℝ¹², scaled_NS ∈ ℝ³]\n→  x_t  ∈  ℝ¹⁵"]
+    end
+
+    subgraph ENCODER["LSTM ENCODER  ·  input_size = 15"]
+        L1["LSTM Layer 1\ninput_size=15 · hidden_size=64\ndropout between layers"]
+        L2["LSTM Layer 2\nhidden_size=64"]
+        LH["Last Hidden State  h_T  ∈ ℝ^64"]
+        FC1["Linear  64 → 32"]
+        T1["Tanh"]
+        DO1["Dropout  (p = 0.30 – 0.40)"]
+        FC2["Linear  32 → 3"]
+        T2["Tanh\n(bounds factors in −1, 1)"]
+    end
+
+    subgraph BOTTLE["LATENT FACTORS  z ∈ ℝ³"]
+        Z0["z₀  —  Level"]
+        Z1["z₁  —  Slope"]
+        Z2["z₂  —  Curvature"]
+    end
+
+    subgraph DECODER["NEURAL DECODER  ·  residual output"]
+        FC3["Linear  3 → 32"]
+        T3["Tanh"]
+        DO2["Dropout  (p = 0.30 – 0.40)"]
+        FC4["Linear  32 → 12\n(Linear — no activation)\nOutput: r̂_scaled ∈ ℝ¹²"]
+    end
+
+    subgraph RECON["RECONSTRUCTION  ·  final forecast"]
+        UNSC["res_scaler.inverse_transform(r̂_scaled)\n→  r̂_pct  ∈ ℝ¹²  (residual in % space)"]
+        SUM["ŷ_final[t+h]  =  ŷ_DNS[t+h]  +  r̂_pct\n(DNS structural forecast + LSTM correction)"]
+    end
+
+    subgraph TARGET["TRAINING TARGET"]
+        RES["Residual  r[t+h]  =  y_actual[t+h]  −  ŷ_DNS[t+h]\n(StandardScaler-scaled for training)"]
+        LOSS["MSE Loss\nL = ‖r̂_scaled − r_scaled‖²"]
+        OPT["AdamW  (lr = 3e-4 – 5e-4,  wd = 1e-4 – 1e-3)"]
+        SCHED["ReduceLROnPlateau  factor=0.5  patience=5"]
+        CLIP["Gradient Clipping  max_norm=1.0"]
+        ES["Early Stopping  patience=25"]
+    end
+
+    RY --> CS --> YS
+    CS --> NSF --> FSC
+    YS & FSC --> CAT
+    NSF --> VAR --> AH --> DNSf --> DNSy
+    NSF -.->|"last window day\nf[t] used as start"| DNSf
+
+    CAT --> L1 --> L2 --> LH
+    LH --> FC1 --> T1 --> DO1 --> FC2 --> T2
+    T2 --> Z0 & Z1 & Z2
+    Z0 & Z1 & Z2 --> FC3 --> T3 --> DO2 --> FC4
+    FC4 --> UNSC
+    DNSy --> SUM
+    UNSC --> SUM
+
+    FC4 --> LOSS --> OPT --> SCHED
+    OPT --> CLIP
+
+    style RAW fill:#1F3864,color:#fff,stroke:#1F3864
+    style PREPROC fill:#2E5090,color:#fff,stroke:#2E5090
+    style DNSPAR fill:#8B4513,color:#fff,stroke:#8B4513
+    style CONCAT fill:#2E5090,color:#fff,stroke:#2E5090
+    style ENCODER fill:#0D4C7A,color:#fff,stroke:#0D4C7A
+    style BOTTLE fill:#7B2D8B,color:#fff,stroke:#7B2D8B
+    style DECODER fill:#0D4C7A,color:#fff,stroke:#0D4C7A
+    style RECON fill:#1F5E1F,color:#fff,stroke:#1F5E1F
+    style TARGET fill:#2D6A2D,color:#fff,stroke:#2D6A2D
+    style Z0 fill:#9B3DBB,color:#fff,stroke:#9B3DBB
+    style Z1 fill:#9B3DBB,color:#fff,stroke:#9B3DBB
+    style Z2 fill:#9B3DBB,color:#fff,stroke:#9B3DBB
+    style SUM fill:#1A7A1A,color:#fff,stroke:#1A7A1A
+    style DNSy fill:#A0522D,color:#fff,stroke:#A0522D

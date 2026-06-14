@@ -1,0 +1,67 @@
+========================================================================
+  NS-Residual LSTM (Var B) — Deep Analysis Report
+  G E U Perera | 239169C | Dept. of CSE, University of Moratuwa
+========================================================================
+
+ANALYSIS 1 — PER-MATURITY RMSE IMPROVEMENT OVER RANDOM WALK (%)
+  Positive = Var B beats RW, Negative = Var B trails RW
+
+    0.25Y   0.50Y   1.00Y   2.00Y   3.00Y   4.00Y   6.00Y   7.00Y   8.00Y   9.00Y  10.00Y  15.00Y
+h= 1d      6.47%  -57.50% -866.99% -1036.99% -862.68% -386.52% -784.63% -1249.73% -1313.54% -1199.23% -1258.50% -2220.29%
+h= 5d     15.67%  -40.32% -314.53% -234.40% -212.42% -180.23% -211.75% -286.08% -353.04% -354.97% -432.69% -946.94%
+h=10d     15.34%  -27.83% -194.37% -150.57% -165.44% -149.09% -199.96% -303.25% -422.51% -486.39% -647.13% -1165.18%
+h=15d     16.86%  -17.16% -133.37% -118.89% -132.60% -113.00% -152.82% -250.06% -336.51% -387.92% -478.51% -890.88%
+h=20d     16.50%  -11.56% -102.80% -103.54% -124.11% -104.35% -113.15% -180.22% -234.75% -265.61% -293.13% -592.53%
+h=30d     19.26%   -7.46%  -57.78%  -64.42%  -75.15%  -50.80%  -60.04% -134.63% -232.08% -313.94% -422.51% -736.44%
+
+  Best maturities (mean improvement):
+    #1: 0.25Y — +15.02%
+    #2: 0.50Y — -26.97%
+    #3: 4.00Y — -164.00%
+    #4: 6.00Y — -253.72%
+    #5: 3.00Y — -262.07%
+
+  Worst maturities:
+    #1: 9.00Y — -501.34%
+    #2: 10.00Y — -588.75%
+    #3: 15.00Y — -1092.04%
+
+────────────────────────────────────────────────────────────────────────
+ANALYSIS 2 — ERROR DISTRIBUTION OVER TIME  [h=1d]
+
+  Crisis period  (2022-01 to 2023-06):
+    Var B MAE  : 9.1519%
+    RW    MAE  : 1.2026%
+    Var B / RW : 7.61  (worse than RW during crisis)
+
+  Normal period (rest of test window):
+    Var B MAE  : 10.3064%
+    RW    MAE  : 0.1498%
+    Var B / RW : 68.81  (worse than RW outside crisis)
+
+  Interpretation:
+    Model trails RW in both periods — distribution shift
+    is pervasive, not limited to the crisis window.
+
+────────────────────────────────────────────────────────────────────────
+ANALYSIS 3 — LATENT FACTOR ALIGNMENT  [h=1d model]
+
+  Pearson correlation matrix:  row = learned factor,  col = NS factor
+                 β₀ (Level)   β₁ (Slope)  β₂ (Curv.)
+  Learned F0:  +0.6792  +0.0316  -0.5307
+  Learned F1:  +0.7178  +0.0066  -0.5601
+  Learned F2:  -0.3096  +0.0885  +0.2583
+
+  Best match per learned factor:
+    F0 ↔ Level (β₀):  r = +0.6792  (moderate alignment)
+    F1 ↔ Level (β₀):  r = +0.7178  (strong alignment)
+    F2 ↔ Level (β₀):  r = -0.3096  (weak alignment)
+
+  Interpretation:
+    At least one learned factor strongly mirrors an NS factor.
+    The model has discovered a similar yield-curve decomposition
+    to the parametric Nelson-Siegel model.
+
+========================================================================
+  Report complete.  See analysis/ for all plots.
+========================================================================

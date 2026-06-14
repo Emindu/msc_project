@@ -1,0 +1,209 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\providecommand\@newglossary[4]{}
+\@newglossary{main}{glg}{gls}{glo}
+\@newglossary{acronym}{alg}{acr}{acn}
+\providecommand\@glsorder[1]{}
+\providecommand\@istfilename[1]{}
+\@istfilename{thesis.ist}
+\@glsorder{word}
+\providecommand\@glsmakeindexappname[1]{}
+\@glsmakeindexappname{makeindex}
+\providecommand \oddpage@label [2]{}
+\@writefile{toc}{\contentsline {chapter}{Declaration of the Candidate \& Supervisor}{i}{chapter*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{Dedication}{ii}{chapter*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{Acknowledgement}{iii}{chapter*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{Abstract}{iv}{chapter*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{Table of Contents}{v}{chapter*.5}\protected@file@percent }
+\citation{fabozzi2005fixed}
+\citation{diebold2006forecasting}
+\citation{cbsl2023annual}
+\citation{imf2023srilanka}
+\citation{nelson1987parsimonious}
+\citation{diebold2006forecasting}
+\citation{hochreiter1997long}
+\citation{lee2023deep}
+\@writefile{toc}{\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}\protected@file@percent }
+\@writefile{loa}{\addvspace {10\p@ }}
+\citation{diebold2006forecasting}
+\citation{nelson1987parsimonious}
+\citation{diebold2006forecasting}
+\citation{svensson1994estimating}
+\citation{christensen2011affine}
+\citation{nunes2019forecasting}
+\citation{sambasivan2020forecasting}
+\citation{suimon2020constructing}
+\citation{dayarathne2024decomposing}
+\citation{lee2023deep}
+\citation{kauffmann2022forecasting}
+\citation{castro2021forecasting}
+\@writefile{toc}{\contentsline {chapter}{\numberline {2}Background and Related Work}{2}{chapter.2}\protected@file@percent }
+\@writefile{loa}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {2.1}Approaches to Yield Curve Modelling}{2}{section.2.1}\protected@file@percent }
+\citation{nelson1987parsimonious}
+\citation{diebold2006forecasting}
+\citation{hochreiter1997long}
+\@writefile{toc}{\contentsline {chapter}{\numberline {3}Methodology}{4}{chapter.3}\protected@file@percent }
+\@writefile{loa}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {3.1}The Nelson-Siegel Decomposition}{4}{section.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.1}The Nelson-Siegel Model}{4}{subsection.3.1.1}\protected@file@percent }
+\newlabel{eq:ns}{{3.1}{4}{The Nelson-Siegel Model}{equation.3.1}{}}
+\newlabel{eq:ns_ols}{{3.2}{4}{The Nelson-Siegel Model}{equation.3.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.2}Dynamic Nelson-Siegel Factor Dynamics}{4}{subsection.3.1.2}\protected@file@percent }
+\newlabel{eq:var1}{{3.3}{4}{Dynamic Nelson-Siegel Factor Dynamics}{equation.3.3}{}}
+\newlabel{eq:dns_forecast}{{3.4}{4}{Dynamic Nelson-Siegel Factor Dynamics}{equation.3.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Left: Nelson-Siegel factor loadings for $\lambda =0.4276$. Right: Grid search over $\lambda $ on the training set.}}{5}{figure.caption.6}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:ns_loadings_lambda}{{3.1}{5}{Left: Nelson-Siegel factor loadings for $\lambda =0.4276$. Right: Grid search over $\lambda $ on the training set}{figure.caption.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Estimated DNS level ($\beta _0$), slope ($\beta _1$), and curvature ($\beta _2$) factors over the training period.}}{5}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:ns_factors}{{3.2}{5}{Estimated DNS level ($\beta _0$), slope ($\beta _1$), and curvature ($\beta _2$) factors over the training period}{figure.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.3}Long Short-Term Memory Networks}{5}{subsection.3.1.3}\protected@file@percent }
+\newlabel{eq:lstm_i}{{3.5}{5}{Long Short-Term Memory Networks}{equation.3.5}{}}
+\newlabel{eq:lstm_f}{{3.6}{5}{Long Short-Term Memory Networks}{equation.3.6}{}}
+\newlabel{eq:lstm_o}{{3.7}{5}{Long Short-Term Memory Networks}{equation.3.7}{}}
+\newlabel{eq:lstm_c}{{3.8}{5}{Long Short-Term Memory Networks}{equation.3.8}{}}
+\newlabel{eq:lstm_h}{{3.9}{5}{Long Short-Term Memory Networks}{equation.3.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.2}Model Variants}{6}{section.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces High-level pipeline: data preprocessing, DNS structural forecast, LSTM residual correction, and final reconstruction.}}{6}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:pipeline}{{3.3}{6}{High-level pipeline: data preprocessing, DNS structural forecast, LSTM residual correction, and final reconstruction}{figure.caption.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.3}Variant A: Direct Yield Prediction}{6}{section.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.1}Input Construction}{6}{subsection.3.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.4}{\ignorespaces Variant A (direct yield prediction) vs Variant B (NS-Residual) — the prediction target is the only structural difference.}}{7}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:variant_ab}{{3.4}{7}{Variant A (direct yield prediction) vs Variant B (NS-Residual) — the prediction target is the only structural difference}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.2}Encoder}{7}{subsection.3.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.3}Decoder and Target}{8}{subsection.3.3.3}\protected@file@percent }
+\newlabel{eq:vara_decoder}{{3.10}{8}{Decoder and Target}{equation.3.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.4}Variant B: NS-Residual LSTM Architecture (Proposed)}{8}{section.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.1}Input Construction}{8}{subsection.3.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.2}Encoder}{8}{subsection.3.4.2}\protected@file@percent }
+\newlabel{eq:encoder}{{3.11}{8}{Encoder}{equation.3.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.3}Decoder}{8}{subsection.3.4.3}\protected@file@percent }
+\newlabel{eq:decoder}{{3.12}{8}{Decoder}{equation.3.12}{}}
+\citation{loshchilov2019decoupled}
+\newlabel{eq:reconstruction}{{3.13}{9}{Decoder}{equation.3.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.4}Loss Function}{9}{subsection.3.4.4}\protected@file@percent }
+\newlabel{eq:loss}{{3.14}{9}{Loss Function}{equation.3.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.5}Training Procedure}{9}{subsection.3.4.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces Horizon-specific hyperparameters for the NS-Residual LSTM (Variant B).}}{9}{table.caption.11}\protected@file@percent }
+\newlabel{tab:hyperparams}{{3.1}{9}{Horizon-specific hyperparameters for the NS-Residual LSTM (Variant B)}{table.caption.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.5}{\ignorespaces NS-Residual LSTM encoder-decoder architecture. Input: 30-day window of 12 features. Bottleneck: 3-factor Tanh latent space. Output: scaled DNS residual.}}{10}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:model_arch}{{3.5}{10}{NS-Residual LSTM encoder-decoder architecture. Input: 30-day window of 12 features. Bottleneck: 3-factor Tanh latent space. Output: scaled DNS residual}{figure.caption.10}{}}
+\citation{diebold1995comparing}
+\citation{harvey1997testing}
+\citation{dayarathne2024decomposing}
+\@writefile{toc}{\contentsline {section}{\numberline {3.5}Performance Evaluation}{11}{section.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.1}Root Mean Squared Error}{11}{subsection.3.5.1}\protected@file@percent }
+\newlabel{eq:rmse}{{3.15}{11}{Root Mean Squared Error}{equation.3.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.2}Diebold-Mariano Test}{11}{subsection.3.5.2}\protected@file@percent }
+\newlabel{eq:step_loss}{{3.16}{11}{Diebold-Mariano Test}{equation.3.16}{}}
+\newlabel{eq:nw}{{3.17}{11}{Diebold-Mariano Test}{equation.3.17}{}}
+\newlabel{eq:dm_hln}{{3.18}{11}{Diebold-Mariano Test}{equation.3.18}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.6}Data}{12}{section.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.1}Sri Lanka Government Bond Yields}{12}{subsection.3.6.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.6}{\ignorespaces Daily yields for all nine Sri Lanka government bond maturities (January 2010 -- May 2026).}}{12}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:eda_timeseries}{{3.6}{12}{Daily yields for all nine Sri Lanka government bond maturities (January 2010 -- May 2026)}{figure.caption.12}{}}
+\newlabel{fig:eda_snapshots_missing}{{\caption@xref {fig:eda_snapshots_missing}{ on input line 406}}{12}{Sri Lanka Government Bond Yields}{figure.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.7}{\ignorespaces Left: Cubic spline imputation example for a day with missing maturities. Right: 80/20 temporal train/test split.}}{12}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:eda_imputation_split}{{3.7}{12}{Left: Cubic spline imputation example for a day with missing maturities. Right: 80/20 temporal train/test split}{figure.caption.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.2}Missing Data Imputation}{13}{subsection.3.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.3}Feature Engineering and Normalisation}{13}{subsection.3.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}Results}{14}{chapter.4}\protected@file@percent }
+\@writefile{loa}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Overall Forecasting Performance}{14}{section.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Variant A: Direct Yield Prediction Architecture Comparison}{14}{section.4.2}\protected@file@percent }
+\newlabel{sec:vara_results}{{4.2}{14}{Variant A: Direct Yield Prediction Architecture Comparison}{section.4.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces RMSE comparison across all architectures and forecast horizons. Lower is better.}}{15}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:results_comparison}{{4.1}{15}{RMSE comparison across all architectures and forecast horizons. Lower is better}{figure.caption.15}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Forecasting RMSE (basis points) across all architectures and horizons. \textbf  {Bold} indicates the best-performing learned model per horizon. $\text  {$\mathsurround \z@ \mathchar "458$}$ denotes that the model beats the Random Walk baseline; $\times $ denotes it does not.}}{16}{table.caption.16}\protected@file@percent }
+\newlabel{tab:main_results}{{4.1}{16}{Forecasting RMSE (basis points) across all architectures and horizons. \textbf {Bold} indicates the best-performing learned model per horizon. $\checkmark $ denotes that the model beats the Random Walk baseline; $\times $ denotes it does not}{table.caption.16}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Left: Forecast vs actual yield curves at $h=5$ (sample test dates). Right: RMSE decomposed by maturity at $h=5$.}}{16}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:forecast_curves}{{4.2}{16}{Left: Forecast vs actual yield curves at $h=5$ (sample test dates). Right: RMSE decomposed by maturity at $h=5$}{figure.caption.17}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Lookback Window Ablation}{16}{section.4.3}\protected@file@percent }
+\newlabel{sec:window_ablation}{{4.3}{16}{Lookback Window Ablation}{section.4.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces Variant A — RMSE (basis points) for six encoder architectures across all forecast horizons (30-day lookback window). $\text  {$\mathsurround \z@ \mathchar "458$}$ = beats Random Walk; $\times $ = does not. \textbf  {Bold} = best Variant A model per horizon.}}{17}{table.caption.18}\protected@file@percent }
+\newlabel{tab:vara_results}{{4.2}{17}{Variant A — RMSE (basis points) for six encoder architectures across all forecast horizons (30-day lookback window). $\checkmark $ = beats Random Walk; $\times $ = does not. \textbf {Bold} = best Variant A model per horizon}{table.caption.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}Effect on Variant A (Direct Yield Prediction)}{17}{subsection.4.3.1}\protected@file@percent }
+\citation{diebold1995comparing}
+\citation{harvey1997testing}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}Effect on Variant B (NS-Residual LSTM)}{18}{subsection.4.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces RMSE heatmap by maturity and forecast horizon for the NS-Residual LSTM (w30). Darker = higher error.}}{18}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:maturity_heatmap}{{4.3}{18}{RMSE heatmap by maturity and forecast horizon for the NS-Residual LSTM (w30). Darker = higher error}{figure.caption.20}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}Statistical Significance: Diebold-Mariano Test}{18}{section.4.4}\protected@file@percent }
+\newlabel{sec:dm_test}{{4.4}{18}{Statistical Significance: Diebold-Mariano Test}{section.4.4}{}}
+\citation{diebold2006forecasting,lee2023deep}
+\@writefile{lot}{\contentsline {table}{\numberline {4.3}{\ignorespaces Lookback window ablation — RMSE (basis points) for 30-day vs 60-day windows. \textbf  {Bold} = lower RMSE for each architecture and horizon pair. $\downarrow $ = improvement with w60; $\uparrow $ = degradation.}}{19}{table.caption.19}\protected@file@percent }
+\newlabel{tab:window_ablation}{{4.3}{19}{Lookback window ablation — RMSE (basis points) for 30-day vs 60-day windows. \textbf {Bold} = lower RMSE for each architecture and horizon pair. $\downarrow $ = improvement with w60; $\uparrow $ = degradation}{table.caption.19}{}}
+\citation{diebold2006forecasting}
+\@writefile{lot}{\contentsline {table}{\numberline {4.4}{\ignorespaces Diebold-Mariano test results — NS-Residual LSTM (Variant B) versus baselines. One-sided $H_1$: model has lower expected squared error. HLN small-sample correction applied; Newey-West HAC with $h-1$ lags. $T \approx 820$ test observations per horizon.}}{20}{table.caption.21}\protected@file@percent }
+\newlabel{tab:dm_results}{{4.4}{20}{Diebold-Mariano test results — NS-Residual LSTM (Variant B) versus baselines. One-sided $H_1$: model has lower expected squared error. HLN small-sample correction applied; Newey-West HAC with $h-1$ lags. $T \approx 820$ test observations per horizon}{table.caption.21}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.5}Summary of Findings}{20}{section.4.5}\protected@file@percent }
+\newlabel{sec:results_summary}{{4.5}{20}{Summary of Findings}{section.4.5}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Discussion}{22}{chapter.5}\protected@file@percent }
+\@writefile{loa}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Why the Hybrid Residual Formulation Works}{22}{section.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Rolling forecast error of the NS-Residual LSTM over the test period, showing elevated errors during the 2022--2023 sovereign debt crisis.}}{23}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:error_over_time}{{5.1}{23}{Rolling forecast error of the NS-Residual LSTM over the test period, showing elevated errors during the 2022--2023 sovereign debt crisis}{figure.caption.22}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Architecture Complexity and the Developing-Economy Data Constraint}{23}{section.5.2}\protected@file@percent }
+\citation{diebold2006forecasting}
+\citation{lee2023deep}
+\citation{castro2021forecasting}
+\@writefile{toc}{\contentsline {section}{\numberline {5.3}The Random Walk Benchmark and the Limits of Statistical Power}{24}{section.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.4}The Lookback Window and the Memory of DNS Residuals}{25}{section.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.5}Implications for Yield Curve Forecasting in Developing Economies}{25}{section.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}Limitations and Next Steps}{27}{chapter.6}\protected@file@percent }
+\@writefile{loa}{\addvspace {10\p@ }}
+\bibstyle{IEEEtranN}
+\bibdata{references}
+\bibcite{fabozzi2005fixed}{{1}{2005}{{Fabozzi}}{{}}}
+\bibcite{diebold2006forecasting}{{2}{2006}{{Diebold and Li}}{{}}}
+\bibcite{cbsl2023annual}{{3}{2023}{{Central Bank of Sri Lanka}}{{}}}
+\bibcite{imf2023srilanka}{{4}{2023}{{International Monetary Fund}}{{}}}
+\bibcite{nelson1987parsimonious}{{5}{1987}{{Nelson and Siegel}}{{}}}
+\bibcite{hochreiter1997long}{{6}{1997}{{Hochreiter and Schmidhuber}}{{}}}
+\bibcite{lee2023deep}{{7}{2023}{{Lee et~al.}}{{Lee, Kim, and Jang}}}
+\bibcite{svensson1994estimating}{{8}{1994}{{Svensson}}{{}}}
+\bibcite{christensen2011affine}{{9}{2011}{{Christensen et~al.}}{{Christensen, Diebold, and Rudebusch}}}
+\bibcite{nunes2019forecasting}{{10}{2019}{{Nunes et~al.}}{{Nunes, Araújo, and Bortoluzzo}}}
+\bibcite{sambasivan2020forecasting}{{11}{2020}{{Sambasivan and Das}}{{}}}
+\bibcite{suimon2020constructing}{{12}{2020}{{Suimon et~al.}}{{Suimon, Sakaji, Izumi, and Shimada}}}
+\@writefile{toc}{\contentsline {chapter}{References}{30}{chapter*.23}\protected@file@percent }
+\bibcite{dayarathne2024decomposing}{{13}{2024}{{Dayarathne et~al.}}{{}}}
+\bibcite{kauffmann2022forecasting}{{14}{2022}{{Kauffmann et~al.}}{{Kauffmann, Baayen, and Scholkopf}}}
+\bibcite{castro2021forecasting}{{15}{2021}{{Castro et~al.}}{{Castro, Tente, and Sousa}}}
+\bibcite{loshchilov2019decoupled}{{16}{2019}{{Loshchilov and Hutter}}{{}}}
+\bibcite{diebold1995comparing}{{17}{1995}{{Diebold and Mariano}}{{}}}
+\bibcite{harvey1997testing}{{18}{1997}{{Harvey et~al.}}{{Harvey, Leybourne, and Newbold}}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.1}Appendices}{31}{section.6.1}\protected@file@percent }
+\newlabel{sec:comp:appen}{{6.1}{31}{Appendices}{section.6.1}{}}
+\citation{cbsl2023annual}
+\@writefile{toc}{\contentsline {chapter}{\numberline {7}Appendices}{32}{chapter.7}\protected@file@percent }
+\@writefile{loa}{\addvspace {10\p@ }}
+\newlabel{chap:appendix}{{7}{32}{Appendices}{chapter.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7.1}Data Availability}{32}{section.7.1}\protected@file@percent }
+\newlabel{sec:data_avail}{{7.1}{32}{Data Availability}{section.7.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7.2}Training Convergence}{32}{section.7.2}\protected@file@percent }
+\newlabel{sec:training_convergence}{{7.2}{32}{Training Convergence}{section.7.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7.1}{\ignorespaces Training and validation loss curves at $h=1$ for Variant B (NS-Residual, left) and NS-Augmented LSTM (right).}}{33}{figure.caption.24}\protected@file@percent }
+\newlabel{fig:loss_curves_h1}{{7.1}{33}{Training and validation loss curves at $h=1$ for Variant B (NS-Residual, left) and NS-Augmented LSTM (right)}{figure.caption.24}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7.1}{\ignorespaces Epochs to convergence under early stopping (patience = 20, max = 200) for the three trained model families across all forecast horizons.}}{33}{table.caption.25}\protected@file@percent }
+\newlabel{tab:convergence}{{7.1}{33}{Epochs to convergence under early stopping (patience = 20, max = 200) for the three trained model families across all forecast horizons}{table.caption.25}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7.3}PCA Spread Ablation: Full Results}{33}{section.7.3}\protected@file@percent }
+\newlabel{sec:ablation_pca}{{7.3}{33}{PCA Spread Ablation: Full Results}{section.7.3}{}}
+\newlabel{sec:pca_ablation_full}{{7.3}{33}{PCA Spread Ablation: Full Results}{section.7.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7.2}{\ignorespaces PCA spread ablation: RMSE with and without PCA features across all horizons ($\lambda $ held fixed).}}{34}{figure.caption.26}\protected@file@percent }
+\newlabel{fig:pca_ablation}{{7.2}{34}{PCA spread ablation: RMSE with and without PCA features across all horizons ($\lambda $ held fixed)}{figure.caption.26}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7.2}{\ignorespaces PCA spread feature ablation — RMSE (basis points) for the NS-Residual LSTM with and without PCA spread features, holding $\lambda = 0.4276$ fixed. $\text  {$\mathsurround \z@ \mathchar "458$}$ = beats Random Walk; $\times $ = does not.}}{34}{table.caption.27}\protected@file@percent }
+\newlabel{tab:pca_ablation_full}{{7.2}{34}{PCA spread feature ablation — RMSE (basis points) for the NS-Residual LSTM with and without PCA spread features, holding $\lambda = 0.4276$ fixed. $\checkmark $ = beats Random Walk; $\times $ = does not}{table.caption.27}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7.4}Latent Factor Alignment with Nelson-Siegel Structure}{34}{section.7.4}\protected@file@percent }
+\newlabel{sec:latent_alignment}{{7.4}{34}{Latent Factor Alignment with Nelson-Siegel Structure}{section.7.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7.3}{\ignorespaces Left: Learned LSTM latent factors vs NS factors at $h=5$. Right: Pearson correlation matrix between latent and NS factors.}}{35}{figure.caption.28}\protected@file@percent }
+\newlabel{fig:latent_alignment}{{7.3}{35}{Left: Learned LSTM latent factors vs NS factors at $h=5$. Right: Pearson correlation matrix between latent and NS factors}{figure.caption.28}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7.3}{\ignorespaces Pearson correlation between the three learned LSTM latent factors and the Nelson-Siegel level ($\beta _0$), slope ($\beta _1$), and curvature ($\beta _2$) factors. Computed on the test set using the $h = 1$ model.}}{35}{table.caption.29}\protected@file@percent }
+\newlabel{tab:factor_alignment}{{7.3}{35}{Pearson correlation between the three learned LSTM latent factors and the Nelson-Siegel level ($\beta _0$), slope ($\beta _1$), and curvature ($\beta _2$) factors. Computed on the test set using the $h = 1$ model}{table.caption.29}{}}
+\global \figuresfalse
+\global \tablesfalse
+\global \abbrsfalse
+\global \appensfalse
+\gdef \@abspage@last{44}

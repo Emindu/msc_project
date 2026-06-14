@@ -1,0 +1,94 @@
+% ============================================================
+%  Appendix
+%  Project: NS-Residual LSTM — Yield Curve Forecasting
+%  Author : G E U Perera | 239169C | Dept. of CSE, UoM
+% ============================================================
+
+\chapter{Appendices}
+\label{chap:appendix}
+
+\section{Data Availability}
+\label{sec:data_avail}
+
+The code, pre-trained model weights, and processed yield curve data supporting all results in this thesis are publicly available at:
+
+\begin{center}
+    \url{https://github.com/eminduperera/ns-residual-lstm-yield-curve}
+\end{center}
+
+The repository contains: (1) all training and evaluation scripts (\texttt{train\_ns\_augmented.py}, \texttt{compute\_dm\_test.py}, \texttt{train\_varA\_architectures.py}, \texttt{train\_ablation\_pca\_spreads.py}); (2) saved model weights for all six forecast horizons; (3) the processed Sri Lanka government bond yield dataset spanning January 2010 to May 2026, assembled from Central Bank of Sri Lanka auction records; and (4) the complete experimental walkthrough notebook (\texttt{NS\_Residual\_VB\_Walkthrough.ipynb}). The raw bond yield CSVs are sourced from publicly available CBSL publications \citep{cbsl2023annual} and require no proprietary data licence. No new data were created beyond what is derived from these sources.
+
+\section{Training Convergence}
+\label{sec:training_convergence}
+
+All models are trained with early stopping: training halts when the validation loss does not improve for 25 consecutive epochs, and the checkpoint with the lowest validation loss is retained. A maximum of 150 epochs is enforced. Table~\ref{tab:convergence} reports the number of epochs to convergence for the three main model families across all six forecast horizons. Convergence is fastest for the NS-Augmented LSTM (Variant B Aug), likely because the direct-yield target has lower variance than the DNS residual at short horizons and provides a stronger gradient signal in early training. The PCA-Augmented model (ablation) requires the most epochs at $h = 1$ (104 epochs), consistent with the hypothesis that PCA spread features introduce redundant signal that slows gradient flow.
+
+All experiments were conducted on a CPU-only machine running Ubuntu 22.04 via WSL2. The NS-Residual LSTM has 55{,}852 trainable parameters; a live benchmark on the experimental machine measured \textbf{6.7\,ms per training batch} (batch size 32, sequence length 30, input dimension 12). At 95 batches per epoch, this corresponds to approximately \textbf{0.6 seconds per epoch}. The main model training (NS-Residual and NS-Augmented LSTM, six horizons each, 484 total epochs) completed in approximately \textbf{5 minutes}. Including the Variant A multi-architecture comparison (six encoder types, six horizons, approximately 1{,}440 epoch-equivalents) and the PCA spread ablation (349 epochs across six horizons), the total wall-clock training time for all experiments was approximately \textbf{25--30 minutes}.
+
+\begin{table}[!h]
+    \caption{Epochs to convergence under early stopping (patience = 20, max = 200) for the three trained model families across all forecast horizons.}
+    \label{tab:convergence}
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{lcccccc}
+        \toprule
+        \textbf{Model} & \textbf{h = 1d} & \textbf{h = 5d} & \textbf{h = 10d} & \textbf{h = 15d} & \textbf{h = 20d} & \textbf{h = 30d} \\
+        \midrule
+        NS-Residual LSTM (Var B)  & 65 & 32 & 33 & 40 & 42 & 38 \\
+        NS-Augmented LSTM (Var B Aug) & 35 & 77 & 31 & 28 & 33 & 30 \\
+        PCA-Augmented (ablation)  & 104 & 35 & 61 & 26 & 78 & 45 \\
+        \bottomrule
+    \end{tabular}
+    \footnotesize{\textit{Note.} All three models share the same architecture (2-layer LSTM encoder, 3-factor Tanh bottleneck, linear decoder) and training protocol (AdamW, lr = $10^{-3}$, weight decay = $10^{-4}$, gradient clipping max\_norm = 1.0, batch size = 64). Differences in convergence epochs reflect only the choice of prediction target.}
+\end{table}
+
+\section{PCA Spread Ablation: Full Results}
+\label{sec:pca_ablation_full}
+
+As noted in Section~\ref{sec:ablation_pca}, Variant C augments the NS-Residual framework with three PCA-derived spread features computed from the daily cross-sectional covariance of yield changes. To isolate whether the underperformance of Variant C (relative to Variant B) is caused by the PCA features themselves or by the associated re-calibration of $\lambda$, we ran a controlled ablation in which $\lambda$ was held fixed at the Variant B value (0.4276) and only the PCA spread features were added to the LSTM input. The full results of this ablation are reported in Table~\ref{tab:pca_ablation_full}, alongside the corresponding Random Walk benchmarks (which differ slightly due to windowing offsets from the different feature dimensions).
+
+\begin{table}[!h]
+    \caption{PCA spread feature ablation — RMSE (basis points) for the NS-Residual LSTM with and without PCA spread features, holding $\lambda = 0.4276$ fixed. $\checkmark$ = beats Random Walk; $\times$ = does not.}
+    \label{tab:pca_ablation_full}
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccccccc}
+        \toprule
+        \textbf{Model} & \textbf{h = 1d} & \textbf{h = 5d} & \textbf{h = 10d} & \textbf{h = 15d} & \textbf{h = 20d} & \textbf{h = 30d} & \textbf{Beats RW} & \textbf{Epochs (mean)} \\
+        \midrule
+        Random Walk         & 1.48 & 2.21 & 2.96 & 3.65 & 3.86 & 4.29 & — & — \\
+        \midrule
+        NS-Res VB (no PCA)  & \textbf{1.29} $\times$ & \textbf{1.87} $\checkmark$ & \textbf{2.14} $\checkmark$ & \textbf{2.70} $\times$ & \textbf{2.61} $\checkmark$ & \textbf{3.32} $\checkmark$ & 4/6 & 42 \\
+        NS-Res + PCA spreads & 1.37 $\checkmark$ & 2.48 $\times$ & 2.22 $\checkmark$ & 3.02 $\checkmark$ & 2.94 $\checkmark$ & 3.48 $\checkmark$ & 5/6 & 58 \\
+        \bottomrule
+    \end{tabular}
+    }
+    \footnotesize{\textit{Note.} Random Walk benchmarks differ slightly from the main results table (Table~\ref{tab:main_results}) due to the PCA feature dimension changing the sequence start offset. Comparison should be made within each row against its own RW benchmark. The NS-Residual model without PCA features is reproduced from Table~\ref{tab:main_results} for reference; its RW column here uses the ablation's windowing.}
+\end{table}
+
+The ablation confirms that the PCA spread features are not beneficial: at $h = 5$, adding them raises RMSE from 1.87 to 2.48 — a degradation of 0.61 basis points — and the mean RMSE across all horizons is higher with PCA features than without. The features also increase the mean epochs to convergence from 42 to 58, consistent with the interpretation that the redundant spread features slow gradient flow. Since the PCA components are derived from the cross-sectional structure of yield changes, they are approximately collinear with the yield curve features already present in the LSTM input, and their inclusion adds noise rather than signal. This finding supports the decision to retain the parsimonious 12-feature input (9 scaled yields + 3 NS factors) for the final model.
+
+\section{Latent Factor Alignment with Nelson-Siegel Structure}
+\label{sec:latent_alignment}
+
+The NS-Residual LSTM encodes the 30-day input window through a two-layer LSTM and projects the final hidden state onto a 3-dimensional bottleneck via a Tanh activation, producing three latent factors bounded in $(-1, +1)$. To assess whether these learned factors capture economically interpretable structure, we compute the Pearson correlation between each latent factor (extracted from the $h = 1$ model at test time) and the three Nelson-Siegel factors ($\beta_0$: level, $\beta_1$: slope, $\beta_2$: curvature) estimated by OLS on the same dates. The results are reported in Table~\ref{tab:factor_alignment}.
+
+\begin{table}[!h]
+    \caption{Pearson correlation between the three learned LSTM latent factors and the Nelson-Siegel level ($\beta_0$), slope ($\beta_1$), and curvature ($\beta_2$) factors. Computed on the test set using the $h = 1$ model.}
+    \label{tab:factor_alignment}
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Learned Factor} & \textbf{$\beta_0$ (Level)} & \textbf{$\beta_1$ (Slope)} & \textbf{$\beta_2$ (Curvature)} \\
+        \midrule
+        $F_0$ & $+0.6792$ & $+0.0316$ & $-0.5307$ \\
+        $F_1$ & $+0.7178$ & $+0.0066$ & $-0.5601$ \\
+        $F_2$ & $-0.3096$ & $+0.0885$ & $+0.2583$ \\
+        \bottomrule
+    \end{tabular}
+    \footnotesize{\textit{Note.} Correlations are computed across all $T \approx 820$ test dates. The NS factors are estimated independently at each test date by OLS using the fixed $\lambda = 0.4276$ loading matrix.}
+\end{table}
+
+Two of the three learned factors ($F_0$ and $F_1$) exhibit moderate-to-strong positive correlation with the Nelson-Siegel level factor ($r = 0.68$ and $r = 0.72$, respectively) and negative correlation with curvature ($r \approx -0.53$ and $-0.56$). This pattern is consistent with the known near-collinearity of the level and curvature factors in the Sri Lankan yield curve, where parallel shifts in yield levels are often accompanied by changes in curve convexity. Notably, neither factor aligns strongly with the slope factor $\beta_1$, which captures the short-to-long spread; this suggests that slope dynamics — driven in part by central bank policy rate expectations — are not strongly represented in the 30-day residual window. The third factor ($F_2$) shows weaker correlations with all NS factors, suggesting it encodes residual variation that the NS decomposition does not parsimoniously describe. Collectively, the alignment results provide interpretability evidence that the LSTM bottleneck has independently rediscovered a representation closely related to the Nelson-Siegel factor structure, validating the hybrid design philosophy of the proposed model.

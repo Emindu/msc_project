@@ -1,0 +1,97 @@
+flowchart TD
+    classDef input  fill:#1F3283,stroke:#1F3283,color:#fff
+    classDef dns    fill:#E65100,stroke:#E65100,color:#fff
+    classDef vsn    fill:#6A1B9A,stroke:#6A1B9A,color:#fff
+    classDef grn    fill:#1565C0,stroke:#1565C0,color:#fff
+    classDef lstm   fill:#0277BD,stroke:#0277BD,color:#fff
+    classDef attn   fill:#00695C,stroke:#00695C,color:#fff
+    classDef head   fill:#283593,stroke:#283593,color:#fff
+    classDef recon  fill:#1B5E20,stroke:#1B5E20,color:#fff
+    classDef note   fill:#FFF9C4,stroke:#F9A825,color:#333
+    classDef la     fill:#4527A0,stroke:#4527A0,color:#fff
+
+    RAW["Input Window\n30 days x 12 maturities\ncubic-spline imputed"]:::input
+
+    RAW --> CONCAT["Scaled Input X\n30 x 15\nyields-12 + NS-beta0-beta1-beta2"]:::input
+    RAW --> NSOLS["NS OLS per day\nbeta = inv-AtA x At x y"]:::dns
+
+    NSOLS --> VAR["VAR-1 h-step forecast\nf-hat = A-h x f-t + c-h"]:::dns
+    VAR --> DNS_PRED["DNS Forecast y-DNS\n6 horizons x 12 maturities\nin percent space"]:::dns
+
+    subgraph TFT [TFT-NS-Residual Model]
+        direction TD
+
+        VARPROJ["Per-Variable Projection\n15 x Linear 1 to 64\none layer per input variable"]:::grn
+
+        subgraph VSN_BOX [Variable Selection Network]
+            direction LR
+            GRNv["15 x GRN 64 to 64\nindependent variable transforms"]:::vsn
+            WGRNv["Weight GRN\nflattened input to softmax-15\nlearns which variables matter"]:::vsn
+            WSUM["Weighted Sum\noutput 30 x 64"]:::vsn
+            GRNv --> WSUM
+            WGRNv --> WSUM
+        end
+
+        VARPROJ --> GRNv
+        VARPROJ --> WGRNv
+
+        subgraph LSTM_BOX [Temporal Encoder]
+            direction TD
+            LSTM_ENC["LSTM Encoder\n2 layers x 64 hidden\nbatch-first, dropout 0.10"]:::lstm
+            LSTM_GRN["Gated Residual Network\nELU activation\nGLU gate + LayerNorm + skip"]:::grn
+            LSTM_ENC --> LSTM_GRN
+        end
+
+        WSUM --> LSTM_ENC
+
+        subgraph ATTN_BOX [Interpretable Multi-Head Attention]
+            direction TD
+            IMHA["4 heads, shared W-V projection d-k=16\nAttn = softmax QK-T / sqrt-dk\nAttn-mean = average across heads"]:::attn
+            AMAP["30 x 30 attention map\none interpretable map\nnot 4 separate maps"]:::note
+            IMHA --> AMAP
+        end
+
+        LSTM_GRN --> IMHA
+
+        POST["Post-Attention GRN\nskip connection from LSTM\nLayerNorm"]:::grn
+        IMHA --> POST
+
+        LAST["Last Time Step context\nbatch x 64\none vector per sample"]:::grn
+        POST --> LAST
+    end
+
+    CONCAT --> VARPROJ
+
+    LAST --> H1["Head h=1d\n64 to ReLU-32 to 12"]:::head
+    LAST --> H2["Head h=5d\n64 to ReLU-32 to 12"]:::head
+    LAST --> H3["Head h=10d\n64 to ReLU-32 to 12"]:::head
+    LAST --> H4["Head h=15d\n64 to ReLU-32 to 12"]:::head
+    LAST --> H5["Head h=20d\n64 to ReLU-32 to 12"]:::head
+    LAST --> H6["Head h=30d\n64 to ReLU-32 to 12"]:::head
+
+    H1 --> PRED["r-hat scaled\nbatch x 6 x 12\nstandardised residual predictions"]:::head
+    H2 --> PRED
+    H3 --> PRED
+    H4 --> PRED
+    H5 --> PRED
+    H6 --> PRED
+
+    PRED --> UNSCALE["inverse StandardScaler per horizon\nback to percent space"]:::note
+
+    UNSCALE --> RECON["y-final = y-DNS + r-hat\n6 horizons x 12 maturities"]:::recon
+    DNS_PRED --> RECON
+
+    RECON --> OUT["Final Yield Curve Forecast\n1d, 5d, 10d, 15d, 20d, 30d"]:::recon
+
+    subgraph LA_BOX [LSTM-Attn Ablation Model]
+        direction LR
+        LA1["Linear\n15 to 64"]:::la
+        LA2["LSTM\n2L x 64h"]:::la
+        LA3["MultiheadAttention\n4 heads, Add and Norm"]:::la
+        LA4["Factor Projection\n64 to Tanh-32 to Tanh-3"]:::la
+        LA5["6x Decoder\n3 to ReLU-32 to 12"]:::la
+        LA1 --> LA2 --> LA3 --> LA4 --> LA5
+    end
+
+    CONCAT --> LA1
+    LA5 --> RECON

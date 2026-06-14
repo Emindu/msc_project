@@ -1,0 +1,52 @@
+{
+  "horizons": [
+    {
+      "horizon": 1,
+      "varc_rmse": 5.8129,
+      "rw_rmse": 3.8984,
+      "ns_rmse": 5.657,
+      "varc_beats_rw": false,
+      "varc_beats_dns": false
+    },
+    {
+      "horizon": 5,
+      "varc_rmse": 8.6831,
+      "rw_rmse": 4.8814,
+      "ns_rmse": 12.4976,
+      "varc_beats_rw": false,
+      "varc_beats_dns": true
+    },
+    {
+      "horizon": 10,
+      "varc_rmse": 9.4209,
+      "rw_rmse": 5.0909,
+      "ns_rmse": 14.4621,
+      "varc_beats_rw": false,
+      "varc_beats_dns": true
+    },
+    {
+      "horizon": 15,
+      "varc_rmse": 9.2897,
+      "rw_rmse": 5.4179,
+      "ns_rmse": 14.128,
+      "varc_beats_rw": false,
+      "varc_beats_dns": true
+    },
+    {
+      "horizon": 20,
+      "varc_rmse": 9.5367,
+      "rw_rmse": 5.5993,
+      "ns_rmse": 13.2571,
+      "varc_beats_rw": false,
+      "varc_beats_dns": true
+    },
+    {
+      "horizon": 30,
+      "varc_rmse": 8.6488,
+      "rw_rmse": 6.3333,
+      "ns_rmse": 11.6479,
+      "varc_beats_rw": false,
+      "varc_beats_dns": true
+    }
+  ]
+}

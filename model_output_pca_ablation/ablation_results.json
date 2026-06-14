@@ -1,0 +1,47 @@
+{
+  "config": "VB_lambda_PCA_spreads",
+  "horizons": [
+    {
+      "horizon": 1,
+      "vb_sp_rmse": 1.3687,
+      "rw_rmse": 1.4836,
+      "epochs": 104,
+      "beats_rw": true
+    },
+    {
+      "horizon": 5,
+      "vb_sp_rmse": 2.48,
+      "rw_rmse": 2.2105,
+      "epochs": 35,
+      "beats_rw": false
+    },
+    {
+      "horizon": 10,
+      "vb_sp_rmse": 2.2243,
+      "rw_rmse": 2.9584,
+      "epochs": 61,
+      "beats_rw": true
+    },
+    {
+      "horizon": 15,
+      "vb_sp_rmse": 3.0171,
+      "rw_rmse": 3.6493,
+      "epochs": 26,
+      "beats_rw": true
+    },
+    {
+      "horizon": 20,
+      "vb_sp_rmse": 2.9372,
+      "rw_rmse": 3.8649,
+      "epochs": 78,
+      "beats_rw": true
+    },
+    {
+      "horizon": 30,
+      "vb_sp_rmse": 3.4774,
+      "rw_rmse": 4.2903,
+      "epochs": 45,
+      "beats_rw": true
+    }
+  ]
+}

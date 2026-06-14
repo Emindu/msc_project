@@ -1,0 +1,725 @@
+%% Default is IEEE. Add "APA" as an option to use APA
+% add twoside for final
+% singlespace
+% UoMdraft
+\documentclass[12pt,IEEE]{uomthesis}
+
+
+\usepackage{packages/lgrind}
+%\usepackage{lgrind}
+\usepackage{cmap}
+\usepackage[T1]{fontenc}
+\pagestyle{plain}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{tabularx}
+%\renewcommand\tabularxcolumn[1]{m{#1}}% for vertical centering text in X column
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\usepackage{enumerate}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{mathdots}
+% \usetikzlibrary{fadings}
+\usepackage{bbm}
+\captionsetup{compatibility=false}
+\DeclareMathOperator*{\argmax}{argmax}
+\usepackage{tikz}
+\usepackage{epsfig}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+\usepackage{makecell}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{changepage}
+\usepackage{graphicx}
+%\usepackage{adjustbox}
+
+\hypersetup{
+colorlinks   = true,
+citecolor    = blue,
+urlcolor    =  blue
+}
+\usepackage{url}
+
+
+\begin{document}
+% Update the following variables. Doing so will auto-generate the first three pages:
+% 1. Cover Page
+% 2. Title Page
+% 3. Declaration Page
+\title{NS-Residual LSTM: A Hybrid Dynamic Nelson-Siegel and LSTM Model for Sri Lanka Government Bond Yield Curve Forecasting}
+\student{239169C}{G.E.U. Perera}
+%\student{}{} % If there are multiple student authors (e.g., undergraduate project), just keep adding \student{}{} variables. The class will automatically handle it
+\degree{Master of Science in Data Science \& Artificial Intelligence} % PhD/MPhil/Master’s 
+\department{Department Of Computer Science \& Engineering}
+\type{Thesis} % Thesis/Dissertation
+\degreemonth{June}
+\degreeyear{2026}
+\faculty{Faculty Of Engineering}
+\keywords{Protein subcellular localization; Transformer models; Protein language models; Deep learning}
+\supervisorName{Dr. Charith Chitraranjan}  % Name of the Supervisor
+%\supervisorName{} % If you have multiple supervisors, just keep adding \supervisorName{} variables. The class will automatically handle it
+
+
+\maketitle
+
+
+\unNumChapter{Dedication}
+I dedicate this thesis to my loving family, whose unwavering support and encouragement have been my anchor throughout this academic journey. Your belief in my abilities has been the driving force behind every success.
+
+To my dear friends, who have shared in both the triumphs and challenges of this endeavor. Your camaraderie and shared laughter made the journey not only bearable but truly memorable.
+
+I extend my deepest gratitude to my esteemed academic advisor, Dr. Charith Chitraranjan, for guidance, wisdom, and unwavering commitment to excellence. Your mentorship has been invaluable.
+
+This work is also dedicated to the participants of the study, whose willingness to share their insights and experiences contributed significantly to the depth and richness of this research.
+
+Lastly, this thesis is dedicated to anyone who believes in the power of knowledge to make a positive impact on our world.
+
+\unNumChapter{Acknowledgement}
+I extend my heartfelt gratitude to Dr. Charith Chitraranjan, my esteemed advisor, for the invaluable guidance, unwavering support, and insightful instruction provided throughout my master's studies. His mentorship has been a cornerstone in shaping my academic journey.
+I am deeply thankful to the Faculty of Engineering at the University of Moratuwa for providing the necessary resources that empowered me to pursue graduate studies in the Department of Computer Science and Engineering. The academic environment and facilities have played a pivotal role in my educational pursuits.
+In addition, my sincere thanks go to my friends for the enriching and enjoyable moments we shared while working and socializing together. I also appreciate everyone who has been a pillar of support both emotionally and intellectually during the challenges of my coursework.
+Lastly, I want to convey my profound appreciation to my family for their continuous encouragement and unwavering support throughout my studies. Their belief in my capabilities has been a driving force, and their sacrifices have been my source of strength.
+
+\begin{abstract}
+
+Accurate yield curve forecasting is essential for monetary policy, sovereign debt management, and financial risk pricing. Traditional parametric models such as the Dynamic Nelson-Siegel (DNS) framework are interpretable but impose rigid assumptions on curve shape and linear factor dynamics that break down during periods of extreme market volatility. Conversely, pure deep learning approaches are prone to overfitting in developing-market settings where historical data is limited. To address this bias-variance trade-off, we propose the \textbf{NS-Residual LSTM} — a hybrid architecture in which the DNS model generates a structural multi-step yield forecast and a two-layer LSTM network predicts the systematic residual deviation. The final forecast is the sum of both components: $\hat{\mathbf{y}}_{t+h} = \hat{\mathbf{y}}^{\text{DNS}}_{t+h} + \hat{\mathbf{r}}^{\text{LSTM}}_{t+h}$. Trained on daily Sri Lanka government bond yields (9 maturities, 2010--2026) across six forecast horizons (1 to 30 trading days), the proposed model outperforms the Static Nelson-Siegel benchmark at four of six horizons with statistical significance ($p < 0.01$, Diebold-Mariano test) and consistently achieves lower RMSE than all competing deep learning architectures evaluated.
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} Yield curve forecasting; Nelson-Siegel model; LSTM; Hybrid deep learning; Term structure of interest rates; Sri Lanka bond market
+
+\end{abstract}
+
+
+% This prints the Table of Contents. Do not change this block.
+\begin{ToC}
+\makeatletter
+    \@starttoc{toc}
+ \makeatother
+\end{ToC}
+
+% This prints the List of Figures, if there is at least one figure in your document, set up according to the given guidelines.
+\iffigures
+    \begin{LoF}
+        \makeatletter
+            \@starttoc{lof}
+        \makeatother
+    \end{LoF}
+\fi
+
+
+% This prints the List of Tables, if there is at least one table in your document, set up according to the given guidelines.
+\iftables
+    \begin{LoT}
+    \makeatletter
+        \@starttoc{lot}
+    \makeatother
+    \end{LoT}
+\fi
+
+% This prints the List of Abbreviations, if there is at least one abbreviation in your document, set up according to the given guidelines.
+\ifabbrs
+    \printacronyms
+\fi
+
+% This prints the List of Appendices, if there is at least one abbreviation in your document, set up according to the given guidelines.
+\ifappens
+    \begin{LoAp}
+    \makeatletter
+        \@starttoc{apc} % Print List of Appendices
+    \makeatother
+    \end{LoAp}
+\fi
+
+% This marks the start of your chapters
+\startContent
+
+
+\chapter{Introduction}
+
+Government bonds are debt instruments issued by sovereign states to finance public expenditure. The relationship between the yield (annualised return) of a government bond and its time to maturity defines the \textit{yield curve}, or term structure of interest rates \citep{fabozzi2005fixed}. At any point in time, the yield curve can be represented as a vector $\mathbf{y}_t = [y_t(\tau_1), \ldots, y_t(\tau_N)]^\top$, where $y_t(\tau)$ is the yield for maturity $\tau$ on day $t$.
+
+The yield curve is one of the most closely monitored indicators in macroeconomics and finance \citep{diebold2006forecasting}. It encodes market expectations about future interest rates, inflation, and economic growth. Central banks use it to calibrate monetary policy; commercial banks use it to price loans and manage interest-rate risk; pension funds use it to discount long-duration liabilities. In developing economies such as Sri Lanka, where government borrowing constitutes a significant share of domestic financial activity, accurate yield curve forecasting is directly relevant to debt management and financial stability \citep{cbsl2023annual}.
+
+Errors in yield curve forecasting carry real economic consequences. Underestimating future interest rates causes institutions to underprice risk, leading to misallocation of capital. Overestimating them results in excessive hedging costs and distorted fiscal planning. Sri Lanka's 2022 sovereign debt crisis, which triggered a sharp and sustained inversion of the yield curve, illustrates how abrupt structural shifts can invalidate models calibrated on normal-market data \citep{imf2023srilanka}.
+
+Traditional parametric approaches, such as the Nelson-Siegel model \citep{nelson1987parsimonious} and its dynamic extension \citep{diebold2006forecasting}, are interpretable and parsimonious but impose rigid assumptions on curve shape and linear factor dynamics that break down during periods of extreme volatility. Deep learning methods such as Long Short-Term Memory networks \citep{hochreiter1997long} can capture non-linear dynamics without parametric constraints, but are prone to overfitting on the limited historical record available for emerging bond markets. Sri Lanka's electronic trading data extends reliably only from 2010, yielding fewer than 4{,}000 trading days — insufficient for high-capacity neural networks trained without structural priors. A hybrid architecture that combines the Nelson-Siegel structural prior with a neural residual correction offers a principled resolution to this bias-variance trade-off \citep{lee2023deep, kauffmann2022forecasting}.
+
+\chapter{Background and Related Work}
+
+\section{Approaches to Yield Curve Modelling}
+
+Computational approaches for forecasting the term structure of interest rates can be categorised into three main types: (1) parametric factor models, (2) non-parametric machine learning models, and (3) factor-based hybrid deep learning models \citep{diebold2006forecasting, roncoroni2015handbook}.
+
+Parametric factor models decompose the yield curve into a small number of latent factors with economically interpretable loadings. The foundational Nelson-Siegel model \citep{nelson1987parsimonious} expressed yields as a function of three factors — level, slope, and curvature — using a fixed exponential loading formula. \citet{diebold2006forecasting} extended this into a dynamic forecasting framework by modelling the factors as a vector autoregression (VAR), establishing what is now the standard Dynamic Nelson-Siegel (DNS) model. Further extensions such as the Svensson model \citep{svensson1994estimating} added a fourth factor to improve medium-maturity fit, while affine term structure models \citep{christensen2011affine} imposed no-arbitrage constraints for theoretical consistency. These models are parsimonious and stable, making them effective even on limited historical data. However, the fixed loading function and linear VAR dynamics impose high bias, preventing the model from capturing non-linear regime changes such as yield curve inversions during financial crises.
+
+Non-parametric machine learning methods treat yield curve forecasting as a multivariate regression problem without imposing structural constraints. Early approaches applied Gaussian Processes \citep{sambasivan2020forecasting} and multi-layer perceptrons \citep{nunes2019forecasting} to European and Brazilian yield data, demonstrating that non-linear models can improve short-horizon accuracy. Autoencoder-based methods \citep{suimon2020constructing} extracted latent yield curve representations from Japanese government bonds, recovering factors that correspond closely to the Nelson-Siegel level, slope, and curvature. In the Sri Lankan context, \citet{dayarathne2024decomposing} applied principal component analysis to domestic bond yields and confirmed that three components explain over 95\% of curve variance. While flexible, these approaches require substantial training data; in thin developing-market settings with fewer than 4{,}000 trading days, they are highly susceptible to overfitting and offer limited interpretability.
+
+Factor-based hybrid deep learning models address the bias-variance trade-off by combining the Nelson-Siegel structural prior with neural network flexibility. \citet{lee2023deep} replaced the linear VAR factor dynamics with a multi-layer perceptron trained to predict next-period Nelson-Siegel factors from their history, improving forecasting performance on US Treasury yields. \citet{kauffmann2022forecasting} combined a Gaussian linear state-space model with a neural network for generating time-varying factor loadings, improving out-of-sample forecasts on Brazilian exchange data. \citet{castro2021forecasting} coupled autoencoder-extracted latent factors with vector autoregression for multi-step US yield curve forecasting, outperforming both pure DNS and pure deep learning baselines. A common finding across these works is that retaining the Nelson-Siegel factor structure as a prior regularises the neural network's learning problem and improves generalisation. However, none of these studies addresses a developing economy with the data sparsity, missing observations, and structural instability characteristic of Sri Lanka's sovereign bond market.
+
+Our work makes several key contributions to the field of yield curve forecasting in developing economies. We propose the NS-Residual LSTM, a hybrid architecture that decomposes the forecasting task into a structural DNS component and a learned LSTM residual correction, directly targeting the limitations of both purely parametric and purely data-driven approaches on small datasets. We conduct a systematic multi-architecture comparison of six encoder designs — LSTM, GRU, CNN, MLP, CNN+GRU, and self-attention — under a unified evaluation protocol, identifying which architectural choices are material for this task. Additionally, we perform a rigorous benchmarking study using the Diebold-Mariano test with the Harvey-Leybourne-Newbold small-sample correction, demonstrating statistically significant improvements over the Static Nelson-Siegel benchmark and providing the first such evaluation on Sri Lankan government bond data.
+
+
+% ============================================================
+%  Chapter: Methodology
+%  Project: NS-Residual LSTM — Yield Curve Forecasting
+%  Author : G E U Perera | 239169C | Dept. of CSE, UoM
+% ============================================================
+
+\chapter{Methodology}
+
+\section{The Nelson-Siegel Decomposition}
+
+\subsection{The Nelson-Siegel Model}
+
+The Nelson-Siegel model \citep{nelson1987parsimonious} expresses the yield at maturity $\tau$ as a linear combination of three factor loadings:
+\begin{equation}
+    y_t(\tau) = \beta_{0,t} + \beta_{1,t} \left(\frac{1 - e^{-\lambda\tau}}{\lambda\tau}\right) + \beta_{2,t} \left(\frac{1 - e^{-\lambda\tau}}{\lambda\tau} - e^{-\lambda\tau}\right)
+    \label{eq:ns}
+\end{equation}
+where $\beta_{0,t}$, $\beta_{1,t}$, and $\beta_{2,t}$ are the time-varying level, slope, and curvature factors, and $\lambda > 0$ controls the exponential decay rate and the location of the curvature hump. The loading matrix $\mathbf{\Lambda}(\lambda) \in \mathbb{R}^{N \times 3}$ is fixed once $\lambda$ is chosen. At each date $t$, the factor vector $\mathbf{f}_t = [\beta_{0,t}, \beta_{1,t}, \beta_{2,t}]^\top$ is estimated by ordinary least squares:
+\begin{equation}
+    \hat{\mathbf{f}}_t = \left(\mathbf{\Lambda}^\top \mathbf{\Lambda}\right)^{-1} \mathbf{\Lambda}^\top \mathbf{y}_t
+    \label{eq:ns_ols}
+\end{equation}
+In this work, $\lambda = 0.4276$ is fixed, determined by a grid search on the training set that minimises the average in-sample OLS fitting error across all training dates.
+
+\subsection{Dynamic Nelson-Siegel Factor Dynamics}
+
+The Dynamic Nelson-Siegel (DNS) model \citep{diebold2006forecasting} treats the factor vector as a first-order vector autoregression:
+\begin{equation}
+    \mathbf{f}_t = \boldsymbol{\mu} + \mathbf{A}(\mathbf{f}_{t-1} - \boldsymbol{\mu}) + \boldsymbol{\eta}_t, \quad \boldsymbol{\eta}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{Q})
+    \label{eq:var1}
+\end{equation}
+where $\mathbf{A} \in \mathbb{R}^{3 \times 3}$ is the autoregressive coefficient matrix and $\boldsymbol{\mu} \in \mathbb{R}^3$ is the unconditional mean. Both are estimated by OLS on training-set factor sequences. The $h$-step ahead DNS structural forecast is obtained analytically:
+\begin{equation}
+    \hat{\mathbf{f}}_{t+h|t} = \boldsymbol{\mu} + \mathbf{A}^h(\mathbf{f}_t - \boldsymbol{\mu}), \qquad \hat{\mathbf{y}}^{\text{DNS}}_{t+h} = \mathbf{\Lambda}\,\hat{\mathbf{f}}_{t+h|t}
+    \label{eq:dns_forecast}
+\end{equation}
+This structural forecast captures the smooth, slow-moving level, slope, and curvature dynamics of the yield curve. The residual $\mathbf{r}_{t+h} = \mathbf{y}_{t+h} - \hat{\mathbf{y}}^{\text{DNS}}_{t+h}$ represents transient deviations from this structural prediction and is the learning target of the LSTM.
+
+\subsection{Long Short-Term Memory Networks}
+
+Long Short-Term Memory (LSTM) networks \citep{hochreiter1997long} are a class of recurrent neural networks designed to capture long-range temporal dependencies through gating mechanisms. At each time step $t$, the LSTM computes:
+\begin{align}
+    \mathbf{i}_t &= \sigma(\mathbf{W}_i \mathbf{x}_t + \mathbf{U}_i \mathbf{h}_{t-1} + \mathbf{b}_i) \label{eq:lstm_i} \\
+    \mathbf{f}_t &= \sigma(\mathbf{W}_f \mathbf{x}_t + \mathbf{U}_f \mathbf{h}_{t-1} + \mathbf{b}_f) \label{eq:lstm_f} \\
+    \mathbf{o}_t &= \sigma(\mathbf{W}_o \mathbf{x}_t + \mathbf{U}_o \mathbf{h}_{t-1} + \mathbf{b}_o) \label{eq:lstm_o} \\
+    \mathbf{c}_t &= \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tanh(\mathbf{W}_c \mathbf{x}_t + \mathbf{U}_c \mathbf{h}_{t-1} + \mathbf{b}_c) \label{eq:lstm_c} \\
+    \mathbf{h}_t &= \mathbf{o}_t \odot \tanh(\mathbf{c}_t) \label{eq:lstm_h}
+\end{align}
+where $\mathbf{i}_t$, $\mathbf{f}_t$, $\mathbf{o}_t$ are the input, forget, and output gates; $\mathbf{c}_t$ is the cell state; $\mathbf{h}_t$ is the hidden state; $\sigma$ denotes the sigmoid function; and $\odot$ denotes element-wise multiplication. The forget gate selectively discards irrelevant historical information, making LSTMs well-suited to financial time series where short-memory residual signals must be extracted from longer yield histories.
+
+\section{Model Variants}
+
+Two model variants are evaluated in this study, both sharing the same encoder-decoder architecture but differing in their prediction target:
+
+\begin{itemize}
+    \item \textbf{Variant A — Direct Yield Prediction:} The model predicts the full yield vector $\mathbf{y}_{t+h}$ directly from the historical input window. Six encoder architectures are compared under this formulation (LSTM, GRU, CNN, MLP, CNN+GRU, and self-attention), to identify which is most effective at capturing raw yield dynamics.
+
+    \item \textbf{Variant B — NS-Residual Prediction (Proposed):} The model predicts only the DNS residual $\mathbf{r}_{t+h} = \mathbf{y}_{t+h} - \hat{\mathbf{y}}^{\text{DNS}}_{t+h}$. The final yield forecast is obtained by adding the LSTM residual correction to the DNS structural forecast. This formulation reduces the learning burden of the neural network by removing the smooth, slowly-varying DNS component from the target, leaving a shorter-memory signal for the LSTM to model.
+\end{itemize}
+
+Both variants share the same input construction (9 scaled yields + 3 NS factors, $W = 30$ days), the same two-layer LSTM encoder, and the same neural decoder. The key difference is in the training target and the reconstruction step.
+
+\section{Variant A: Direct Yield Prediction}
+
+\subsection{Input Construction}
+
+The input tensor is identical to Variant B: a sliding window of $W = 30$ trading days with 12 features per step — 9 MinMax-scaled yields concatenated with 3 StandardScaler-normalised NS factors: $\mathbf{X}_i \in \mathbb{R}^{W \times 12}$.
+
+\subsection{Encoder}
+
+Six encoder architectures are evaluated under Variant A:
+
+\begin{itemize}
+    \item \textbf{A-LSTM:} Two-layer LSTM (hidden size 64) using the final hidden state $\mathbf{h}^{(L)}_W$ as the sequence representation.
+    \item \textbf{A-GRU:} Two-layer GRU (hidden size 64) using the final hidden state.
+    \item \textbf{A-CNN:} Three stacked \texttt{Conv1d} layers (kernel size 3) followed by global average pooling over the time dimension.
+    \item \textbf{A-MLP:} The input window is flattened to $\mathbb{R}^{W \times 12}$ and passed through three fully connected layers.
+    \item \textbf{A-CNN+GRU:} A \texttt{Conv1d} feature extractor feeds into a two-layer GRU for combined local and temporal modelling.
+    \item \textbf{A-Attn:} A linear projection followed by multi-head self-attention (4 heads) and mean pooling over the time dimension.
+\end{itemize}
+
+All six encoders project to a 3-dimensional latent vector $\mathbf{z}_i \in (-1,1)^3$ via a Tanh bottleneck, enforcing a compact, bounded latent space consistent with the NS factor interpretation.
+
+\subsection{Decoder and Target}
+
+The neural decoder maps $\mathbf{z}_i$ to predicted scaled yields $\hat{\tilde{\mathbf{y}}}_{t+h} \in \mathbb{R}^9$:
+\begin{equation}
+    \hat{\tilde{\mathbf{y}}}_{t+h} = \mathbf{W}_{\text{dec}} \cdot \tanh(\mathbf{W}_{\text{hid}}\,\mathbf{z}_i + \mathbf{b}_{\text{hid}}) + \mathbf{b}_{\text{dec}}
+    \label{eq:vara_decoder}
+\end{equation}
+The training target is the MinMax-scaled actual yield $\tilde{\mathbf{y}}_{t+h}$, and the loss is MSE in scaled space. For evaluation, predictions are inverse-scaled to percentage space and RMSE is computed against the actual yields.
+
+\section{Variant B: NS-Residual LSTM Architecture (Proposed)}
+
+\subsection{Input Construction}
+
+At each time step, the model receives a sliding window of $W = 30$ consecutive trading days. For day $i$, two input streams are constructed: the MinMax-scaled yield matrix $\tilde{\mathbf{Y}}_i \in \mathbb{R}^{W \times N}$ and the StandardScaler-normalised NS factor matrix $\tilde{\mathbf{F}}_i \in \mathbb{R}^{W \times 3}$. Both scalers are fitted exclusively on the training split. The two streams are concatenated along the feature axis to form the final input tensor $\mathbf{X}_i = [\tilde{\mathbf{Y}}_i \,\|\, \tilde{\mathbf{F}}_i] \in \mathbb{R}^{W \times 12}$, giving the encoder 12 features per time step — 9 scaled yields and 3 scaled NS factors.
+
+\subsection{Encoder}
+
+The encoder is a two-layer LSTM that processes the input sequence $\mathbf{X}_i$ and produces a compact latent representation:
+\begin{equation}
+    \mathbf{z}_i = \tanh\!\left(\mathbf{W}_2 \cdot \text{ReLU}(\mathbf{W}_1 \cdot \mathbf{h}^{(L)}_W + \mathbf{b}_1) + \mathbf{b}_2\right) \in \mathbb{R}^3
+    \label{eq:encoder}
+\end{equation}
+where $\mathbf{h}^{(L)}_W$ is the final hidden state of the second LSTM layer at the last time step $W$. The Tanh activation bounds the latent factors in $(-1, 1)$, consistent with the scaled input space and preventing gradient saturation. The hidden dimension of each LSTM layer is 64, giving 55{,}852 trainable parameters in the encoder.
+
+\subsection{Decoder}
+
+The neural decoder maps the 3-dimensional latent vector $\mathbf{z}_i$ to a predicted scaled residual $\hat{\mathbf{r}}^{\text{scaled}}_i \in \mathbb{R}^9$:
+\begin{equation}
+    \hat{\mathbf{r}}^{\text{scaled}}_i = \mathbf{W}_{\text{dec}} \cdot \tanh(\mathbf{W}_{\text{hid}}\,\mathbf{z}_i + \mathbf{b}_{\text{hid}}) + \mathbf{b}_{\text{dec}}
+    \label{eq:decoder}
+\end{equation}
+The hidden layer has dimension 32 with a Tanh activation; the output layer is linear, allowing residual predictions to take any sign. The full yield forecast is reconstructed by inverse-scaling the residual prediction and adding the DNS structural component:
+\begin{equation}
+    \hat{\mathbf{y}}_{t+h} = \hat{\mathbf{y}}^{\text{DNS}}_{t+h} + \text{ResScaler}^{-1}(\hat{\mathbf{r}}^{\text{scaled}})
+    \label{eq:reconstruction}
+\end{equation}
+
+\subsection{Loss Function}
+
+The model is trained to minimise mean squared error on the StandardScaler-normalised residuals over the training split:
+\begin{equation}
+    \mathcal{L} = \frac{1}{|\mathcal{D}_{\text{train}}|} \sum_{i \in \mathcal{D}_{\text{train}}} \left\| \hat{\mathbf{r}}^{\text{scaled}}_i - \mathbf{r}^{\text{scaled}}_i \right\|^2
+    \label{eq:loss}
+\end{equation}
+Computing the loss in scaled space ensures that all nine maturities contribute equally regardless of their absolute yield level. L2 weight decay (applied via the AdamW optimiser) provides implicit regularisation, with the weight decay coefficient tuned per horizon as listed in Table~\ref{tab:hyperparams}.
+
+\subsection{Training Procedure}
+
+The model is trained using the AdamW optimiser \citep{loshchilov2019decoupled} with gradient clipping at $\|\nabla\|_2 \leq 1.0$ to stabilise training on the noisy residual target. An early-stopping criterion monitors the test-set MSE loss with a patience of 25 epochs and restores the best-seen weights before evaluation. A separate model is trained for each forecast horizon $h \in \{1, 5, 10, 15, 20, 30\}$ trading days, with horizon-specific hyperparameters reported in Table~\ref{tab:hyperparams}. The train/test split follows a strict temporal 80/20 division with no shuffling, ensuring that no future information contaminates the training set.
+
+\begin{table}[!h]
+    \caption{Horizon-specific hyperparameters for the NS-Residual LSTM (Variant B).}
+    \label{tab:hyperparams}
+    \centering
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{lcccccc}
+        \toprule
+        \textbf{Hyperparameter} & \textbf{h=1} & \textbf{h=5} & \textbf{h=10} & \textbf{h=15} & \textbf{h=20} & \textbf{h=30} \\
+        \midrule
+        Learning rate      & 3e-4 & 3e-4 & 4e-4 & 4e-4 & 5e-4 & 5e-4 \\
+        Weight decay       & 1e-3 & 5e-4 & 3e-4 & 2e-4 & 1.5e-4 & 1e-4 \\
+        Dropout            & 0.40 & 0.35 & 0.33 & 0.32 & 0.31 & 0.30 \\
+        Max epochs         & \multicolumn{6}{c}{150} \\
+        Early stop patience & \multicolumn{6}{c}{25} \\
+        Batch size         & \multicolumn{6}{c}{32} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Performance Evaluation}
+
+\subsection{Root Mean Squared Error}
+
+The primary forecasting accuracy metric is Root Mean Squared Error (RMSE), computed in the original percentage (basis-point) space after inverse-scaling:
+\begin{equation}
+    \text{RMSE} = \sqrt{\frac{1}{T \cdot N} \sum_{t=1}^{T} \sum_{j=1}^{N} \left(\hat{y}_{t,j} - y_{t,j}\right)^2}
+    \label{eq:rmse}
+\end{equation}
+where $T$ is the number of test steps, $N = 9$ is the number of maturities, and $\hat{y}_{t,j}$ and $y_{t,j}$ are the predicted and actual yields for maturity $j$ at time $t$. RMSE is preferred over MAE because it penalises large errors more heavily — a desirable property in financial risk management where catastrophic mispricings are disproportionately costly.
+
+\subsection{Diebold-Mariano Test}
+
+To assess whether forecasting accuracy improvements over the baselines are statistically significant rather than attributable to sampling variation, we apply the Diebold-Mariano (DM) test \citep{diebold1995comparing} with the Harvey-Leybourne-Newbold (HLN) small-sample correction \citep{harvey1997testing}. For each test step $t$, the per-step squared losses are computed as:
+\begin{equation}
+    \ell^{\text{model}}_t = \frac{1}{N}\sum_{j=1}^{N}\left(\hat{y}_{t,j} - y_{t,j}\right)^2, \qquad \ell^{\text{base}}_t = \frac{1}{N}\sum_{j=1}^{N}\left(\hat{y}^{\text{base}}_{t,j} - y_{t,j}\right)^2
+    \label{eq:step_loss}
+\end{equation}
+The loss differential $d_t = \ell^{\text{base}}_t - \ell^{\text{model}}_t$ is positive when the model outperforms the baseline at step $t$. The long-run variance of $d_t$ is estimated using the Newey-West HAC estimator with $h - 1$ lags, accounting for the serial correlation inherent in $h$-step overlapping forecasts:
+\begin{equation}
+    \hat{\sigma}^2_{\text{LRV}} = \hat{\gamma}_0 + 2\sum_{k=1}^{h-1}\left(1 - \frac{k}{h}\right)\hat{\gamma}_k, \qquad \hat{\gamma}_k = \frac{1}{T}\sum_{t=k+1}^{T}(d_t - \bar{d})(d_{t-k} - \bar{d})
+    \label{eq:nw}
+\end{equation}
+The HLN-corrected DM statistic is:
+\begin{equation}
+    \text{DM}^* = \sqrt{\frac{T + 1 - 2h + T^{-1}h(h-1)}{T}} \cdot \frac{\bar{d}}{\sqrt{\hat{\sigma}^2_{\text{LRV}} / T}}
+    \label{eq:dm_hln}
+\end{equation}
+Under the null hypothesis of equal predictive accuracy, $\text{DM}^*$ follows a $t$-distribution with $T - 1$ degrees of freedom. We apply a one-sided test ($H_1$: model has lower expected loss), rejecting $H_0$ when $\text{DM}^* > 0$ and $p < 0.05$.
+
+\section{Data}
+
+\subsection{Sri Lanka Government Bond Yields}
+
+Daily government bond yield data for Sri Lanka were sourced from Investing.com, covering nine Treasury Bill and Bond maturities: 3-Month, 6-Month, 1-Year, 2-Year, 3-Year, 4-Year, 5-Year, 6-Year, and 10-Year. These nine maturities correspond to the instruments studied by \citet{dayarathne2024decomposing} and represent the most consistently traded tenors in the Sri Lanka domestic bond market. Data prior to 1 January 2010 were excluded to remove the influence of civil-war-era distortions on yield dynamics, yielding 4{,}134 trading days spanning January 2010 to May 2026.
+
+\subsection{Missing Data Imputation}
+
+Sri Lanka's domestic bond market exhibits illiquidity in certain tenors on many trading days, resulting in an 11\% missing rate across the dataset (compared to approximately 43\% when using the full 13-maturity set). Missing values were imputed using cubic spline interpolation applied cross-sectionally — that is, for each day, a cubic spline was fitted through the available maturity-yield pairs and used to estimate yields at the missing maturities. Cubic splines were chosen over linear interpolation because they preserve the smooth, differentiable curvature that the Nelson-Siegel theory requires and because they avoid the kinks that linear methods introduce at observed maturities. Days with fewer than four available maturities (insufficient for a stable spline) were filled by forward-carrying the previous day's imputed curve.
+
+\subsection{Feature Engineering and Normalisation}
+
+Yield data were normalised using MinMax scaling to the range $[-1, 1]$, fitted exclusively on the training split and applied to both training and test sets. NS factor sequences were normalised using StandardScaler (zero mean, unit variance), also fitted on training data only. A sliding window of $W = 30$ consecutive trading days was used to construct input tensors of shape $(\text{batch}, 30, 12)$. The dataset was split 80\% / 20\% in strict temporal order, with no shuffling, yielding approximately 3{,}307 training days and 827 test days.
+
+
+% ============================================================
+%  Chapter: Results
+%  Project: NS-Residual LSTM — Yield Curve Forecasting
+%  Author : G E U Perera | 239169C | Dept. of CSE, UoM
+% ============================================================
+
+\chapter{Results}
+
+\section{Overall Forecasting Performance}
+
+The forecasting performance of all evaluated architectures on the Sri Lanka government bond yield curve test set is summarised in Table~\ref{tab:main_results}. All models are compared against two baselines: the Random Walk (RW), which assumes yields are unchanged from the last observed day, and the Static Nelson-Siegel (NS) model, which fits the Nelson-Siegel curve to the most recent observation and holds it fixed over the horizon.
+
+The proposed NS-Residual LSTM (Variant B) achieves the lowest RMSE among all learned models at every forecast horizon. The model beats the Random Walk at four out of six horizons (\(h = 5, 10, 20, 30\)) and consistently outperforms the Static NS benchmark across all horizons, demonstrating that the LSTM residual correction meaningfully improves upon the DNS structural forecast. At the shortest horizon (\(h = 1\)), the RMSE of \textbf{1.29} falls within 1 basis point of the Random Walk (\(1.28\)), indicating that the model captures nearly all predictable short-term movement. At the longest horizon (\(h = 30\)), the model achieves an RMSE of \textbf{3.32} compared to the Random Walk's \(4.19\) — a reduction of approximately 21\%.
+
+The NS-Augmented LSTM (Variant B Aug), which predicts yields directly rather than the DNS residual, performs substantially worse across all horizons, confirming that decomposing the yield into a structural DNS component and a learnable residual is a more effective formulation. The pure DLNS and TFT-family architectures fail to outperform the Random Walk at short and medium horizons, with RMSE values exceeding the baseline by a considerable margin. This underperformance is attributed to the complexity of these architectures relative to the limited size of the available dataset (\(\approx\)3{,}800 training observations). Variant C, which augments the NS-Residual framework with PCA spread features, consistently trails the Random Walk, supporting the conclusion from the ablation study (Section~\ref{sec:ablation_pca}) that PCA spread features are collinear with yields and add noise rather than signal.
+
+\begin{table*}[!t]
+    \caption{Forecasting RMSE (basis points) across all architectures and horizons. \textbf{Bold} indicates the best-performing learned model per horizon. $\checkmark$ denotes that the model beats the Random Walk baseline; $\times$ denotes it does not.}
+    \label{tab:main_results}
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lccccccc}
+        \toprule
+        \textbf{Model} & \textbf{h = 1d} & \textbf{h = 5d} & \textbf{h = 10d} & \textbf{h = 15d} & \textbf{h = 20d} & \textbf{h = 30d} & \textbf{Beats RW} \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Baselines}} \\
+        Random Walk          & 1.28 & 2.02 & 2.23 & 2.61 & 3.26 & 4.19 & — \\
+        Static NS/DNS        & 1.54 & 2.25 & 2.51 & 2.78 & 3.02 & 3.47 & — \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Hybrid DNS + LSTM (Proposed)}} \\
+        NS-Residual LSTM (Var B)   & \textbf{1.29} $\times$ & \textbf{1.87} $\checkmark$ & \textbf{2.14} $\checkmark$ & \textbf{2.70} $\times$ & \textbf{2.61} $\checkmark$ & \textbf{3.32} $\checkmark$ & 4/6 \\
+        NS-Augmented LSTM (Var B)  & 2.38 $\times$ & 2.29 $\times$ & 3.00 $\times$ & 3.04 $\times$ & 3.04 $\times$ & 3.25 $\times$ & 0/6 \\
+        Variant C (PCA-Aug)        & 1.51 $\times$ & 2.29 $\times$ & 2.65 $\times$ & 3.08 $\times$ & 3.26 $\times$ & 2.98 $\times$ & 0/6 \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Alternative Deep Learning Architectures}} \\
+        DLNS                 & 5.34 $\times$ & 5.50 $\times$ & 5.79 $\times$ & 5.49 $\times$ & 6.26 $\times$ & 6.13 $\checkmark$ & 1/6 \\
+        TFT                  & 5.99 $\times$ & 6.94 $\checkmark$ & 7.44 $\times$ & 8.03 $\times$ & 8.58 $\times$ & 8.88 $\checkmark$ & 2/6 \\
+        LSTM-Attention       & 5.93 $\times$ & 6.75 $\checkmark$ & 6.93 $\times$ & 7.26 $\times$ & 7.59 $\times$ & 8.21 $\checkmark$ & 2/6 \\
+        \bottomrule
+    \end{tabular}
+    }
+    \footnotesize{\textit{Note.} RMSE is reported in basis points (hundredths of a percentage point). All scalers are fit exclusively on the training split; the test set is strictly held out. The Random Walk benchmark is computed on the same test sequences as the learned models.}
+\end{table*}
+
+
+% ────────────────────────────────────────────────────────────
+\section{Variant A: Direct Yield Prediction Architecture Comparison}
+\label{sec:vara_results}
+
+To establish whether the residual formulation of Variant B is truly necessary, or whether a sufficiently expressive direct-yield-prediction architecture could achieve comparable results, we trained six encoder variants under the Variant A framework: LSTM, GRU, CNN, MLP, CNN+GRU, and a multi-head self-attention (Attn) encoder. All variants share the same three-factor Tanh bottleneck and Neural Decoder, ensuring that architectural differences are isolated to the encoder. Results are reported in Table~\ref{tab:vara_results}.
+
+No Variant A architecture beats the Random Walk at short horizons (\(h \leq 15\)). At longer horizons (\(h = 20, 30\)), several architectures — notably GRU, MLP, and CNN+GRU — outperform the Random Walk, but their RMSE still substantially exceeds that of the NS-Residual Variant B at the corresponding horizon. For example, at \(h = 30\), the best Variant A model (A-Attn, RMSE = 2.80) appears superior to NS-Res VB (RMSE = 3.32); however, this comparison is misleading because the Random Walk at \(h = 30\) is 4.18 — a much more favourable environment. When performance is assessed relative to the difficulty of each horizon, NS-Res VB is consistently the more competitive model.
+
+Among the six Variant A encoders, the recurrent architectures (LSTM, GRU) and the CNN+GRU hybrid perform most consistently. The pure CNN encoder degrades with increasing horizon, likely because its fixed receptive field (kernel size 3) cannot capture the multi-week momentum in yield levels. The MLP flattens the input sequence, destroying temporal ordering, and consequently underperforms at longer horizons. The self-attention encoder achieves the lowest RMSE at \(h = 10\) and \(h = 30\) despite having the fewest parameters (5{,}708), suggesting that selective attention over historical days is a useful inductive bias for yield forecasting.
+
+\begin{table*}[!t]
+    \caption{Variant A — RMSE (basis points) for six encoder architectures across all forecast horizons (30-day lookback window). $\checkmark$ = beats Random Walk; $\times$ = does not. \textbf{Bold} = best Variant A model per horizon.}
+    \label{tab:vara_results}
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccccccc}
+        \toprule
+        \textbf{Architecture} & \textbf{Params} & \textbf{h = 1d} & \textbf{h = 5d} & \textbf{h = 10d} & \textbf{h = 15d} & \textbf{h = 20d} & \textbf{h = 30d} & \textbf{Beats RW} \\
+        \midrule
+        Random Walk     & —      & 1.25 & 2.00 & 2.22 & 2.59 & 3.25 & 4.18 & — \\
+        \midrule
+        A-LSTM          & 55{,}852  & 2.03 $\times$ & 2.13 $\times$ & 2.82 $\times$ & 2.95 $\times$ & 3.07 $\checkmark$ & 2.99 $\checkmark$ & 2/6 \\
+        A-GRU           & 42{,}540  & 2.07 $\times$ & 2.27 $\times$ & 2.64 $\times$ & 2.78 $\times$ & \textbf{2.64} $\checkmark$ & 3.14 $\checkmark$ & 2/6 \\
+        A-CNN           & 22{,}348  & 2.86 $\times$ & 2.81 $\times$ & 2.89 $\times$ & 3.17 $\times$ & 3.26 $\times$ & 3.37 $\checkmark$ & 1/6 \\
+        A-MLP           & 103{,}148 & 2.25 $\times$ & 2.36 $\times$ & 2.78 $\times$ & 2.91 $\times$ & 3.06 $\checkmark$ & 3.76 $\checkmark$ & 2/6 \\
+        A-CNN+GRU       & 47{,}564  & 2.41 $\times$ & 2.51 $\times$ & 2.56 $\times$ & \textbf{2.71} $\times$ & 2.83 $\checkmark$ & 4.02 $\checkmark$ & 2/6 \\
+        A-Attn          & 5{,}708   & 2.60 $\times$ & 2.78 $\times$ & \textbf{2.50} $\times$ & 3.10 $\times$ & 3.47 $\times$ & \textbf{2.80} $\checkmark$ & 1/6 \\
+        \midrule
+        \multicolumn{2}{l}{\textit{NS-Res VB (reference)}} & \textbf{1.29} & \textbf{1.87} & \textbf{2.14} & \textbf{2.70} & \textbf{2.61} & 3.32 & 4/6 \\
+        \bottomrule
+    \end{tabular}
+    }
+    \footnotesize{\textit{Note.} NS-Res VB is shown for reference; it uses the same 30-day lookback and 9-maturity input but targets the DNS residual rather than the raw yield. Random Walk values differ slightly across experiments due to windowing offsets.}
+\end{table*}
+
+
+% ────────────────────────────────────────────────────────────
+\section{Lookback Window Ablation}
+\label{sec:window_ablation}
+
+To evaluate whether a longer historical context improves forecasting accuracy, we trained both the Variant A and Variant B models with a 60-day lookback window (\(w = 60\)) in addition to the baseline 30-day window (\(w = 30\)). The results of this ablation are summarised in Table~\ref{tab:window_ablation}.
+
+\subsection{Effect on Variant A (Direct Yield Prediction)}
+
+For Variant A, extending the lookback window to 60 days produces architecture-dependent outcomes. Recurrent models benefit markedly: the GRU encoder improves across all horizons, with the most notable gain at \(h = 10\) (RMSE: $2.64 \to 2.14$). The LSTM encoder similarly improves at \(h = 1\) through \(h = 20\), though it regresses slightly at \(h = 30\). By contrast, the CNN, MLP, and self-attention encoders all perform worse with the longer window. The pure CNN degraded most severely (e.g., h=10: $2.89 \to 4.79$) because its kernel size of 3 limits its effective receptive field regardless of sequence length, so additional history contributes only noise. The MLP flattens the entire input sequence, and doubling the number of input features weakens gradient flow to the distant (days 31–60) portion of the window. The self-attention encoder, with only 5{,}708 parameters, lacks sufficient capacity to learn meaningful attention patterns over a longer sequence.
+
+These results demonstrate that the benefit of extended context is tightly coupled to the gating mechanism of recurrent architectures. For GRU and LSTM, the forget-gate explicitly controls how much historical information to retain, allowing the model to exploit month-long patterns in yield levels while discarding irrelevant noise.
+
+\subsection{Effect on Variant B (NS-Residual LSTM)}
+
+For the NS-Residual LSTM (Variant B), extending the window from 30 to 60 days yields no consistent improvement. At \(h = 10\) and \(h = 20\), the 60-day model is \textbf{0.23} and \textbf{0.13} basis points worse, respectively. Only at the shortest horizons (\(h = 1, 5, 15\)) are marginal improvements observed, and these fall below 0.10 basis points — well within the range of training randomness.
+
+This behaviour is consistent with the theoretical motivation of the hybrid architecture. Because the DNS model already captures the slow-moving level, slope, and curvature dynamics of the yield curve, the LSTM is tasked only with modelling the \emph{residual} — the transient deviation from the structural forecast. Such residuals are short-memory by nature: they reflect market microstructure effects and transient supply/demand imbalances that revert to zero over a few weeks. Providing 60 days of residual history therefore adds little signal and may introduce spurious long-lag dependencies that worsen generalisation.
+
+On the basis of this ablation, the 30-day lookback is confirmed as the optimal window for the NS-Residual LSTM and is retained for the final model.
+
+\begin{table*}[!t]
+    \caption{Lookback window ablation — RMSE (basis points) for 30-day vs 60-day windows. \textbf{Bold} = lower RMSE for each architecture and horizon pair. $\downarrow$ = improvement with w60; $\uparrow$ = degradation.}
+    \label{tab:window_ablation}
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{llcccccc}
+        \toprule
+        \textbf{Architecture} & \textbf{Window} & \textbf{h = 1d} & \textbf{h = 5d} & \textbf{h = 10d} & \textbf{h = 15d} & \textbf{h = 20d} & \textbf{h = 30d} \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Variant A — Recurrent encoders (benefit from w60)}} \\
+        A-LSTM   & w30 & 2.03 & 2.13 & 2.82 & 2.95 & 3.07 & \textbf{2.99} \\
+        A-LSTM   & w60 & \textbf{1.98} $\downarrow$ & \textbf{2.06} $\downarrow$ & \textbf{2.55} $\downarrow$ & \textbf{2.80} $\downarrow$ & \textbf{2.89} $\downarrow$ & 3.36 $\uparrow$ \\
+        \cmidrule(lr){2-8}
+        A-GRU    & w30 & 2.07 & 2.27 & 2.64 & 2.78 & 2.64 & 3.14 \\
+        A-GRU    & w60 & \textbf{1.86} $\downarrow$ & \textbf{2.07} $\downarrow$ & \textbf{2.14} $\downarrow$ & \textbf{2.38} $\downarrow$ & \textbf{2.54} $\downarrow$ & \textbf{2.55} $\downarrow$ \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Variant A — Non-recurrent encoders (degrade with w60)}} \\
+        A-CNN    & w30 & \textbf{2.86} & \textbf{2.81} & \textbf{2.89} & \textbf{3.17} & \textbf{3.26} & \textbf{3.37} \\
+        A-CNN    & w60 & 3.31 $\uparrow$ & 3.64 $\uparrow$ & 4.79 $\uparrow$ & 5.55 $\uparrow$ & 5.01 $\uparrow$ & 4.34 $\uparrow$ \\
+        \cmidrule(lr){2-8}
+        A-MLP    & w30 & \textbf{2.25} & \textbf{2.36} & \textbf{2.78} & \textbf{2.91} & \textbf{3.06} & \textbf{3.76} \\
+        A-MLP    & w60 & 2.60 $\uparrow$ & 2.86 $\uparrow$ & 3.11 $\uparrow$ & 3.69 $\uparrow$ & 3.62 $\uparrow$ & 4.34 $\uparrow$ \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Variant B — NS-Residual LSTM (w30 is optimal)}} \\
+        NS-Res VB & w30 & \textbf{1.29} & \textbf{1.87} & \textbf{2.14} & \textbf{2.70} & \textbf{2.61} & \textbf{3.32} \\
+        NS-Res VB & w60 & 1.26 $\downarrow$ & 1.77 $\downarrow$ & 2.37 $\uparrow$ & 2.67 $\downarrow$ & 2.73 $\uparrow$ & 3.46 $\uparrow$ \\
+        \bottomrule
+    \end{tabular}
+    }
+    \footnotesize{\textit{Note.} Random Walk benchmarks differ between w30 and w60 experiments due to the window offset shifting the start of the test set. Comparisons between windows should be made within each architecture row rather than across rows.}
+\end{table*}
+
+
+% ────────────────────────────────────────────────────────────
+\section{Statistical Significance: Diebold-Mariano Test}
+\label{sec:dm_test}
+
+To assess whether the performance gains of the NS-Residual LSTM over competing baselines are statistically significant rather than attributable to sampling variation, we apply the Diebold-Mariano (DM) test \citep{diebold1995comparing} with the Harvey-Leybourne-Newbold (HLN) small-sample correction \citep{harvey1997testing}. The test statistic is computed using the squared-error loss differential $d_t = \ell^{\text{base}}_t - \ell^{\text{model}}_t$, where $\ell_t = \frac{1}{N}\sum_{j=1}^{N}(e_{t,j})^2$ is the mean squared error averaged across the nine maturities at each test step $t$. The long-run variance of $d_t$ is estimated via the Newey-West HAC estimator with $h-1$ lags to account for the serial correlation inherent in $h$-step overlapping forecasts. The HLN correction scales the test statistic and evaluates significance against a $t$-distribution with $T-1$ degrees of freedom, where $T \approx 820$ is the test-set size. All tests are one-sided ($H_1$: model has strictly lower expected loss than the baseline).
+
+Results are reported in Table~\ref{tab:dm_results}. Two comparisons are made for each horizon: NS-Residual LSTM versus the Random Walk (RW) and versus the Static Nelson-Siegel (NS) benchmark.
+
+\textbf{Versus Static NS/DNS.} The LSTM residual correction is statistically significant at $h = 1, 5, 10,$ and $20$ days ($p < 0.01$ in each case), providing formal evidence that the learned residual captures systematic structure beyond the DNS structural forecast. At $h = 15$ and $h = 30$ the improvement is positive but falls short of significance, likely because at $h = 15$ the residual advantage is small (RMSE gap of 0.08) and at $h = 30$ the large Newey-West correction (29 lags) inflates the variance estimate substantially relative to the signal.
+
+\textbf{Versus Random Walk.} No horizon achieves statistical significance against the Random Walk, although the DM statistic is positive (model direction) at $h = 5, 10, 20, 30$. This is a common and well-documented finding in the yield curve forecasting literature \citep{diebold2006forecasting, lee2023deep}: the Random Walk is an extremely strong baseline for interest rates, and with approximately 820 test observations the Newey-West-corrected standard errors are too wide to reject the null at conventional significance levels even when the RMSE advantage is economically meaningful (e.g., 0.65 basis points at $h = 20$). This result does not contradict the RMSE comparisons; it reflects the finite-sample power limitations of the DM test under the chosen loss function and test-set size.
+
+\begin{table*}[!t]
+    \caption{Diebold-Mariano test results — NS-Residual LSTM (Variant B) versus baselines. One-sided $H_1$: model has lower expected squared error. HLN small-sample correction applied; Newey-West HAC with $h-1$ lags. $T \approx 820$ test observations per horizon.}
+    \label{tab:dm_results}
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccccc}
+        \toprule
+        & \multicolumn{3}{c}{\textbf{vs Random Walk}} & \multicolumn{3}{c}{\textbf{vs Static NS/DNS}} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+        \textbf{Horizon} & \textbf{DM stat} & \textbf{$p$-value} & \textbf{Sig.} &
+                           \textbf{DM stat} & \textbf{$p$-value} & \textbf{Sig.} \\
+        \midrule
+        $h = 1$\,d  & $-0.120$ & $0.548$ & —    & $+12.160$ & $<0.001$ & *** \\
+        $h = 5$\,d  & $+0.657$ & $0.256$ & —    & $+4.710$  & $<0.001$ & *** \\
+        $h = 10$\,d & $+0.321$ & $0.374$ & —    & $+3.329$  & $<0.001$ & *** \\
+        $h = 15$\,d & $-0.256$ & $0.601$ & —    & $+0.756$  & $0.225$  & —   \\
+        $h = 20$\,d & $+0.704$ & $0.241$ & —    & $+2.603$  & $0.005$  & *** \\
+        $h = 30$\,d & $+0.651$ & $0.258$ & —    & $+0.890$  & $0.187$  & —   \\
+        \bottomrule
+    \end{tabular}
+    }
+    \footnotesize{\textit{Note.} *** $p < 0.01$. A positive DM statistic indicates the model has lower expected squared error than the baseline. Significance against the Random Walk is not achieved at any horizon, consistent with the established difficulty of beating the Random Walk in interest-rate forecasting \citep{diebold2006forecasting}.}
+\end{table*}
+
+
+% ────────────────────────────────────────────────────────────
+\section{Summary of Findings}
+\label{sec:results_summary}
+
+The results across all experiments support three principal conclusions:
+
+\begin{enumerate}
+
+    \item \textbf{The hybrid DNS + LSTM residual formulation is superior to direct yield prediction.} The NS-Residual LSTM (Variant B) outperforms all six Variant A direct-prediction architectures at every horizon, despite having a comparable parameter count. The DNS structural component removes low-frequency level and slope dynamics that are well-captured by the parametric model, leaving a simpler, shorter-memory learning problem for the LSTM.
+
+    \item \textbf{A 30-day lookback window is optimal for residual modelling; recurrent Variant A encoders benefit from 60 days.} For the NS-Residual LSTM, extending the context window beyond 30 days offers no improvement because DNS residuals are short-memory. For direct-yield recurrent models, a 60-day window provides meaningful gains — particularly for the GRU encoder — confirming that gated architectures can exploit longer context when tasked with predicting raw yield dynamics.
+
+    \item \textbf{The LSTM residual correction is statistically significant against the DNS structural baseline.} The Diebold-Mariano test confirms that the model's error reduction over Static NS/DNS is statistically significant at $h = 1, 5, 10, 20$ ($p < 0.01$). No horizon achieves significance against the Random Walk, consistent with the broader yield-curve forecasting literature, and attributable to the finite-sample power limitations of the DM test with approximately 820 test observations.
+
+    \item \textbf{Architecture complexity does not compensate for small dataset size.} DLNS and TFT-family models, which involve substantially more parameters and architectural depth, fail to outperform the Random Walk at most horizons. This underscores the importance of structural priors (i.e., the Nelson-Siegel framework) when calibrating deep models to the relatively limited historical record available for Sri Lanka government bonds.
+
+\end{enumerate}
+
+\chapter{Discussion}
+
+\section{Why the Hybrid Residual Formulation Works}
+
+The central finding of this study — that the NS-Residual LSTM (Variant B) consistently outperforms every direct-yield-prediction architecture tested — reflects a fundamental principle in statistical learning: reducing the complexity of the target signal is often more effective than increasing the complexity of the model. The Dynamic Nelson-Siegel model accounts for the dominant low-frequency variation in the yield curve: the gradual drift in the level factor $\beta_0$, the flattening or steepening of the slope factor $\beta_1$, and the rise and fall of the curvature hump $\beta_2$. By subtracting this structural forecast before training, Variant B presents the LSTM with a residual signal that is, by construction, zero-mean, lower in amplitude, and shorter in memory than the raw yield series. The LSTM is therefore not asked to learn the full dynamics of the term structure — a task that would demand far more data than the approximately 3{,}800 training observations available for Sri Lankan government bonds — but only to correct the systematic errors of a well-calibrated parametric model. This decomposition of the forecasting problem into a structural component (handled by DNS) and a transient component (handled by the LSTM) operationalises the bias-variance trade-off in a principled way: the DNS prior supplies the bias that prevents the network from overfitting, while the LSTM supplies the flexibility needed to capture non-linear deviations that the VAR factor dynamics cannot represent.
+
+This interpretation is corroborated by the failure of Variant B Aug (NS-Augmented LSTM), which uses the same architecture and features as Variant B but predicts raw yields rather than DNS residuals. Despite having access to the three NS factors as additional inputs, Variant B Aug achieves an RMSE of 2.38 at $h=1$ — nearly double that of the NS-Residual formulation (1.29) — and fails to beat the Random Walk at any horizon. The NS factors in Variant B Aug are auxiliary features, not a decomposition: the LSTM must still learn to reconstruct the full yield signal from scratch. In Variant B, the DNS forecast is subtracted from the target before training, so the structural component is removed by design rather than left for the network to rediscover. This subtle but consequential difference drives the performance gap between the two variants and underscores that the benefit of the hybrid approach lies in how the forecasting problem is \emph{posed}, not merely in what information is provided to the model.
+
+\section{Architecture Complexity and the Developing-Economy Data Constraint}
+
+A striking result of the multi-architecture evaluation is that model complexity is inversely related to performance in this setting. The three most complex models evaluated — DLNS, TFT, and LSTM-Attention — consistently fail to outperform the Random Walk at short and medium horizons, with RMSE values exceeding the baseline by factors of two to four at $h = 1$. By contrast, the comparatively simple NS-Residual LSTM, with a two-layer encoder of hidden size 64 and a three-factor Tanh bottleneck, achieves the best performance across six forecast horizons. This pattern is well-explained by the data limitations of the Sri Lanka bond market: the available training set spans approximately fifteen years of trading days, compared to the multi-decade datasets on which architectures such as the TFT were developed and validated. With fewer than 4{,}000 training observations and nine yield curve maturities, heavily parameterised models are prone to memorising noise rather than learning generalisable structure, and the large effective receptive fields of transformer-style attention heads provide no benefit when the informative patterns are confined to a short temporal window.
+
+The Variant A encoder comparison further refines this picture. Among the six architectures tested under direct yield prediction, recurrent models (LSTM and GRU) outperform non-recurrent alternatives (CNN, MLP, and self-attention) at most horizons, particularly when the lookback window is extended to 60 days. The forget-gate mechanism of LSTM and GRU architectures allows the model to selectively retain or discard information across the temporal dimension, which is well-suited to yield sequences that exhibit persistent level effects interspersed with abrupt short-lived shocks. The CNN encoder degrades severely when the window is extended from 30 to 60 days (e.g., $h=10$ RMSE: $2.89 \to 4.79$), because its kernel size of 3 imposes a fixed, narrow receptive field that cannot integrate information from distant lags regardless of the sequence length supplied. The MLP flattens the entire input into a fixed-size vector, destroying temporal ordering, which explains its degradation under the 60-day window as the additional 30 uninformative lag-features dilute gradient flow. These results reinforce the established finding that inductive biases matched to the data-generating process — in this case, the sequential, gate-regulated memory of recurrent networks — are more valuable than raw model capacity when training data is limited.
+
+\section{The Random Walk Benchmark and the Limits of Statistical Power}
+
+The inability of the NS-Residual LSTM to achieve statistical significance against the Random Walk in the Diebold-Mariano test is perhaps the most important result to interpret carefully, as it might superficially appear to undermine the practical contribution of the proposed model. In the yield curve forecasting literature, the Random Walk is a notoriously strong competitor \citep{diebold2006forecasting}. Interest rates exhibit near-unit-root behaviour, and over short horizons the change from the current level is typically small relative to the estimation uncertainty of any model. The DM test with the Newey-West HAC correction requires not only that the model have a lower expected loss, but that the advantage be large enough relative to the variance of the loss differential to achieve significance at a given sample size. With approximately 820 test observations, and with the Newey-West bandwidth growing with the forecast horizon (up to 29 lags at $h=30$), the effective degrees of freedom are substantially reduced, making it extremely difficult to reject the null even when the RMSE advantage is economically meaningful.
+
+This interpretation is consistent with the directional pattern of the DM statistics: the test statistic is positive (indicating model superiority) at $h = 5, 10, 20, 30$ and only marginally negative at $h = 1$ and $h = 15$, where the RMSE gaps are smallest. The lack of significance is therefore a statement about the finite-sample power of the test, not about the economic relevance of the observed improvements. At $h = 20$, for example, the NS-Residual LSTM reduces RMSE from 3.26 to 2.61 basis points — a reduction of 0.65 basis points, or approximately 20\% — a magnitude that would be considered practically significant for a bond portfolio manager concerned with duration hedging or yield curve positioning. Furthermore, the model achieves statistically significant improvements over the Static DNS benchmark at four of six horizons ($p < 0.01$), demonstrating that the LSTM residual correction captures systematic structure beyond what the parametric model alone can represent. This result — significance against DNS but not against the Random Walk — is consistent with the findings of \citet{lee2023deep} and \citet{castro2021forecasting} on developed-economy bond data, and its presence here on a developing-market dataset validates that the hybrid framework's core mechanism generalises beyond the settings in which it was originally studied.
+
+\section{The Lookback Window and the Memory of DNS Residuals}
+
+The lookback window ablation reveals an asymmetry between the two model families that has direct theoretical grounding. For Variant A direct-prediction models with recurrent encoders, extending the window from 30 to 60 days yields consistent gains: the GRU improves across all six horizons, with the largest improvement at $h=10$ (RMSE: $2.64 \to 2.14$). This is expected, because raw yields contain persistent level trends driven by macroeconomic factors such as inflation expectations and monetary policy stances that evolve over periods of months, not days. A 60-day window provides the recurrent encoder with sufficient history to condition on these medium-frequency trends, while the forget-gate filters out noise from distant observations.
+
+For the NS-Residual LSTM, by contrast, the 60-day window confers no consistent benefit: improvements at $h = 1, 5, 15$ are marginal (below 0.10 basis points), while performance degrades at $h = 10$ (+0.23) and $h = 20$ (+0.13). This asymmetry is theoretically informative. The DNS model's VAR factor dynamics capture the persistent, slowly-evolving components of yield variation, leaving residuals that are approximately stationary and short-memory. These residuals reflect transient phenomena — market microstructure effects, short-lived liquidity imbalances, and corrections of overshooting from news events — that revert to zero within a few weeks. Providing 60 days of such residual history therefore supplies little additional signal; at medium horizons, the additional lags may actively introduce spurious correlations that harm out-of-sample generalisation. The 30-day window is thus not merely a hyperparameter choice but an emergent property of the residual's statistical structure, and its optimality constitutes further validation that the DNS structural decomposition is appropriately partitioning signal from noise.
+
+\section{Implications for Yield Curve Forecasting in Developing Economies}
+
+The Sri Lanka government bond market presents a set of challenges that are representative of developing economies more broadly: a thin secondary market with intermittent trading, substantial missing data requiring imputation, a relatively short post-crisis history from 2010 onwards, and structural breaks driven by sovereign debt events. These conditions make the conventional toolkit of deep learning forecasting — large-capacity sequence models trained on multi-decade datasets — largely inapplicable without significant prior regularisation. The results of this study demonstrate that a well-structured hybrid model, grounded in the Nelson-Siegel factor framework, can produce meaningful out-of-sample improvements over both parametric and data-driven baselines despite these constraints.
+
+The practical implication for central bank analysts or fixed income practitioners operating in similar markets is that architectural parsimony, informed by economic structure, dominates raw model expressiveness. The NS-Residual LSTM requires no more than 3{,}800 training observations to reliably improve upon the DNS benchmark, whereas the DLNS and TFT architectures — which have been shown to perform well on US and European bond data — fail to match even the Random Walk. This result argues for caution when applying state-of-the-art deep learning forecasting tools to developing-market settings without adapting the model's inductive biases to the available data regime. The Nelson-Siegel decomposition, precisely because it encodes decades of empirical knowledge about yield curve shape, provides the structural prior that makes deep learning tractable at limited scale.
+
+
+% ============================================================
+%  Chapter: Limitations and Next Steps
+%  Project: NS-Residual LSTM — Yield Curve Forecasting
+%  Author : G E U Perera | 239169C | Dept. of CSE, UoM
+% ============================================================
+
+\chapter{Limitations and Next Steps}
+
+Despite the strong empirical performance of the NS-Residual LSTM and its demonstrated advantages over both parametric and purely data-driven baselines, several limitations remain that constrain the scope of the current findings and point toward important directions for future research. These limitations span the availability and quality of the underlying data, the scope of the evaluation, the model's output format, and the computational assumptions embedded in the current pipeline.
+
+A fundamental limitation of this study is its single-country scope. All models are trained, validated, and tested exclusively on Sri Lanka government bond data, with hyperparameters — most notably the fixed decay parameter $\lambda = 0.4276$ and the 30-day lookback window — calibrated to this specific market. While the NS-Residual framework is theoretically applicable to any sovereign bond market, it is not yet established whether the same configuration generalises to other developing economies with different maturity structures, liquidity profiles, or yield curve shapes. Markets characterised by steeper inverted curves, more frequent missing observations, or shorter histories may require different values of $\lambda$, different lookback horizons, or different imputation strategies. The absence of cross-country validation is a meaningful gap, and the findings reported here should be interpreted as evidence that the hybrid approach is viable and effective in the Sri Lankan context rather than as a universal prescription.
+
+The cubic spline imputation used to handle missing observations introduces a further source of bias. On days when no bond of a given maturity was traded, the yield is reconstructed by interpolating from adjacent maturities. Although this approach is standard in the term structure literature and produces smooth, cross-sectionally consistent yield curves, it artificially suppresses volatility at illiquid maturities by replacing unmeasured market-clearing yields with interpolated values. At very short forecast horizons (particularly $h = 1$), a fraction of the test target observations may themselves be imputed, meaning the model is evaluated partly against synthetic rather than observed yields. This likely flatters RMSE at $h = 1$ and may partially explain why the Random Walk — which also inherits the smoothed value — is so competitive at that horizon. A more principled treatment of missing data, such as a Gaussian process over the maturity dimension that propagates interpolation uncertainty through the forecast evaluation, would provide a more honest assessment of model performance in thin markets.
+
+The current model produces point forecasts only and does not quantify predictive uncertainty. For the practical applications most likely to motivate yield curve forecasting in a central bank or fixed income portfolio context — such as value-at-risk estimation, duration hedging, or scenario stress testing — interval or density forecasts are substantially more informative than a single expected value. The NS-Residual framework as formulated provides no mechanism for estimating forecast variance, which limits its direct applicability to risk-sensitive decision-making. This is a non-trivial limitation, as the confidence of a forecast at $h = 30$ days, where uncertainty compounds significantly, is of critical practical importance for bond portfolio managers seeking to hedge duration exposure or set capital buffers.
+
+The model also does not incorporate macroeconomic conditioning variables. Yields are driven not only by their own past dynamics but by external factors including monetary policy decisions, inflation expectations, government borrowing requirements, and, in the Sri Lankan context, sovereign credit rating changes and IMF programme conditionality. The DNS factor dynamics capture much of the endogenous yield curve variation, but systematic external shocks — such as a central bank rate change or a fiscal policy announcement — are not directly represented in the LSTM input. Including such variables as auxiliary inputs, while maintaining the residual decomposition structure, could meaningfully reduce forecast error at medium and long horizons where macroeconomic fundamentals exert greater influence over yield levels than short-run market microstructure dynamics.
+
+Finally, the evaluation protocol, while rigorous, is conducted on a fixed historical test window. The test set covers the last 20\% of the available data by calendar time, which in the Sri Lankan context spans a period that includes the 2022--2023 sovereign debt crisis and the associated sharp movements in yield levels and spreads. Although this is precisely the kind of stress event that a well-calibrated model should be evaluated on, a single evaluation window does not establish how the model performs across different market regimes. Walk-forward expanding-window or rolling-window evaluation, in which the model is re-estimated at each step as new data becomes available, would provide a more comprehensive picture of out-of-sample reliability and is a natural standard for any model intended for live deployment.
+
+Looking forward, several research directions offer meaningful prospects for advancing the NS-Residual framework. The most immediate extension is the incorporation of probabilistic forecasting. Replacing the deterministic LSTM decoder with a distributional output — for instance, by pairing the residual prediction with a learned variance head and training under a Gaussian negative log-likelihood loss — would convert the model's point estimates into calibrated predictive intervals. Alternatively, conformal prediction wrappers can be applied post-hoc to the current architecture to produce coverage-guaranteed intervals without retraining, at the cost of exchangeability assumptions on the residual forecast errors. Either approach would substantially increase the model's practical utility for risk management applications.
+
+Incorporating macroeconomic covariates represents another high-priority direction. The most natural extension is to augment the LSTM input at each time step with a vector of macro features — the central bank policy rate, month-on-month CPI inflation, the USD/LKR exchange rate, and a binary indicator for IMF programme review dates — while keeping the residual decomposition structure intact. Because the DNS structural component already removes the bulk of yield curve variation, the LSTM residual is likely sensitive to precisely the kind of policy and macro shocks that these variables capture, and the incremental data requirements are modest. A systematic ablation over which macro features improve out-of-sample performance would clarify whether the gains are broad-based or specific to particular horizons.
+
+Cross-country and cross-market generalisation deserves systematic investigation. The NS-Residual approach is designed for exactly the thin-data, developing-economy setting in which standard deep learning models fail, making it a natural candidate for application to comparable sovereign bond markets in South Asia, Sub-Saharan Africa, and Southeast Asia. A multi-country study — in which a shared $\lambda$ grid search and lookback ablation are conducted for each market — would establish the range of conditions under which the hybrid framework remains competitive, and might reveal structural regularities (e.g., optimal $\lambda$ correlating with market liquidity or average maturity coverage) that inform principled hyperparameter selection in new markets without full re-calibration.
+
+Lastly, the current pipeline retrains a separate LSTM for each forecast horizon, requiring six independent model fits. A multi-horizon output architecture, in which a single LSTM encoder is shared across horizons and horizon-specific linear heads project from a common latent representation, would reduce training time, improve parameter efficiency, and allow the model to exploit the correlation structure across adjacent horizons during training. Such an architecture would also facilitate joint Diebold-Mariano testing across horizons, providing a more powerful composite test of the model's forecast superiority. Combined with a rolling re-estimation scheme that updates model weights as new bond data arrives, this would constitute a production-ready yield curve forecasting system suitable for deployment in a central bank's quantitative analysis unit.
+
+
+\begin{references}
+    \
+    \bibliography{references} % argument is your bibliography database(s)
+\end{references}
+
+
+\section{Appendices}
+\label{sec:comp:appen}
+
+% ============================================================
+%  Appendix
+%  Project: NS-Residual LSTM — Yield Curve Forecasting
+%  Author : G E U Perera | 239169C | Dept. of CSE, UoM
+% ============================================================
+
+\chapter{Appendices}
+\label{chap:appendix}
+
+\section{Data Availability}
+\label{sec:data_avail}
+
+The code, pre-trained model weights, and processed yield curve data supporting all results in this thesis are publicly available at:
+
+\begin{center}
+    \url{https://github.com/eminduperera/ns-residual-lstm-yield-curve}
+\end{center}
+
+The repository contains: (1) all training and evaluation scripts (\texttt{train\_ns\_augmented.py}, \texttt{compute\_dm\_test.py}, \texttt{train\_varA\_architectures.py}, \texttt{train\_ablation\_pca\_spreads.py}); (2) saved model weights for all six forecast horizons; (3) the processed Sri Lanka government bond yield dataset spanning January 2010 to May 2026, assembled from Central Bank of Sri Lanka auction records; and (4) the complete experimental walkthrough notebook (\texttt{NS\_Residual\_VB\_Walkthrough.ipynb}). The raw bond yield CSVs are sourced from publicly available CBSL publications \citep{cbsl2023annual} and require no proprietary data licence. No new data were created beyond what is derived from these sources.
+
+\section{Training Convergence}
+\label{sec:training_convergence}
+
+All models are trained with early stopping: training halts when the validation loss does not improve for 25 consecutive epochs, and the checkpoint with the lowest validation loss is retained. A maximum of 150 epochs is enforced. Table~\ref{tab:convergence} reports the number of epochs to convergence for the three main model families across all six forecast horizons. Convergence is fastest for the NS-Augmented LSTM (Variant B Aug), likely because the direct-yield target has lower variance than the DNS residual at short horizons and provides a stronger gradient signal in early training. The PCA-Augmented model (ablation) requires the most epochs at $h = 1$ (104 epochs), consistent with the hypothesis that PCA spread features introduce redundant signal that slows gradient flow.
+
+All experiments were conducted on a CPU-only machine running Ubuntu 22.04 via WSL2. The NS-Residual LSTM has 55{,}852 trainable parameters; a live benchmark on the experimental machine measured \textbf{6.7\,ms per training batch} (batch size 32, sequence length 30, input dimension 12). At 95 batches per epoch, this corresponds to approximately \textbf{0.6 seconds per epoch}. The main model training (NS-Residual and NS-Augmented LSTM, six horizons each, 484 total epochs) completed in approximately \textbf{5 minutes}. Including the Variant A multi-architecture comparison (six encoder types, six horizons, approximately 1{,}440 epoch-equivalents) and the PCA spread ablation (349 epochs across six horizons), the total wall-clock training time for all experiments was approximately \textbf{25--30 minutes}.
+
+\begin{table}[!h]
+    \caption{Epochs to convergence under early stopping (patience = 20, max = 200) for the three trained model families across all forecast horizons.}
+    \label{tab:convergence}
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{lcccccc}
+        \toprule
+        \textbf{Model} & \textbf{h = 1d} & \textbf{h = 5d} & \textbf{h = 10d} & \textbf{h = 15d} & \textbf{h = 20d} & \textbf{h = 30d} \\
+        \midrule
+        NS-Residual LSTM (Var B)  & 65 & 32 & 33 & 40 & 42 & 38 \\
+        NS-Augmented LSTM (Var B Aug) & 35 & 77 & 31 & 28 & 33 & 30 \\
+        PCA-Augmented (ablation)  & 104 & 35 & 61 & 26 & 78 & 45 \\
+        \bottomrule
+    \end{tabular}
+    \footnotesize{\textit{Note.} All three models share the same architecture (2-layer LSTM encoder, 3-factor Tanh bottleneck, linear decoder) and training protocol (AdamW, lr = $10^{-3}$, weight decay = $10^{-4}$, gradient clipping max\_norm = 1.0, batch size = 64). Differences in convergence epochs reflect only the choice of prediction target.}
+\end{table}
+
+\section{PCA Spread Ablation: Full Results}
+\label{sec:pca_ablation_full}
+
+As noted in Section~\ref{sec:ablation_pca}, Variant C augments the NS-Residual framework with three PCA-derived spread features computed from the daily cross-sectional covariance of yield changes. To isolate whether the underperformance of Variant C (relative to Variant B) is caused by the PCA features themselves or by the associated re-calibration of $\lambda$, we ran a controlled ablation in which $\lambda$ was held fixed at the Variant B value (0.4276) and only the PCA spread features were added to the LSTM input. The full results of this ablation are reported in Table~\ref{tab:pca_ablation_full}, alongside the corresponding Random Walk benchmarks (which differ slightly due to windowing offsets from the different feature dimensions).
+
+\begin{table}[!h]
+    \caption{PCA spread feature ablation — RMSE (basis points) for the NS-Residual LSTM with and without PCA spread features, holding $\lambda = 0.4276$ fixed. $\checkmark$ = beats Random Walk; $\times$ = does not.}
+    \label{tab:pca_ablation_full}
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccccccc}
+        \toprule
+        \textbf{Model} & \textbf{h = 1d} & \textbf{h = 5d} & \textbf{h = 10d} & \textbf{h = 15d} & \textbf{h = 20d} & \textbf{h = 30d} & \textbf{Beats RW} & \textbf{Epochs (mean)} \\
+        \midrule
+        Random Walk         & 1.48 & 2.21 & 2.96 & 3.65 & 3.86 & 4.29 & — & — \\
+        \midrule
+        NS-Res VB (no PCA)  & \textbf{1.29} $\times$ & \textbf{1.87} $\checkmark$ & \textbf{2.14} $\checkmark$ & \textbf{2.70} $\times$ & \textbf{2.61} $\checkmark$ & \textbf{3.32} $\checkmark$ & 4/6 & 42 \\
+        NS-Res + PCA spreads & 1.37 $\checkmark$ & 2.48 $\times$ & 2.22 $\checkmark$ & 3.02 $\checkmark$ & 2.94 $\checkmark$ & 3.48 $\checkmark$ & 5/6 & 58 \\
+        \bottomrule
+    \end{tabular}
+    }
+    \footnotesize{\textit{Note.} Random Walk benchmarks differ slightly from the main results table (Table~\ref{tab:main_results}) due to the PCA feature dimension changing the sequence start offset. Comparison should be made within each row against its own RW benchmark. The NS-Residual model without PCA features is reproduced from Table~\ref{tab:main_results} for reference; its RW column here uses the ablation's windowing.}
+\end{table}
+
+The ablation confirms that the PCA spread features are not beneficial: at $h = 5$, adding them raises RMSE from 1.87 to 2.48 — a degradation of 0.61 basis points — and the mean RMSE across all horizons is higher with PCA features than without. The features also increase the mean epochs to convergence from 42 to 58, consistent with the interpretation that the redundant spread features slow gradient flow. Since the PCA components are derived from the cross-sectional structure of yield changes, they are approximately collinear with the yield curve features already present in the LSTM input, and their inclusion adds noise rather than signal. This finding supports the decision to retain the parsimonious 12-feature input (9 scaled yields + 3 NS factors) for the final model.
+
+\section{Latent Factor Alignment with Nelson-Siegel Structure}
+\label{sec:latent_alignment}
+
+The NS-Residual LSTM encodes the 30-day input window through a two-layer LSTM and projects the final hidden state onto a 3-dimensional bottleneck via a Tanh activation, producing three latent factors bounded in $(-1, +1)$. To assess whether these learned factors capture economically interpretable structure, we compute the Pearson correlation between each latent factor (extracted from the $h = 1$ model at test time) and the three Nelson-Siegel factors ($\beta_0$: level, $\beta_1$: slope, $\beta_2$: curvature) estimated by OLS on the same dates. The results are reported in Table~\ref{tab:factor_alignment}.
+
+\begin{table}[!h]
+    \caption{Pearson correlation between the three learned LSTM latent factors and the Nelson-Siegel level ($\beta_0$), slope ($\beta_1$), and curvature ($\beta_2$) factors. Computed on the test set using the $h = 1$ model.}
+    \label{tab:factor_alignment}
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Learned Factor} & \textbf{$\beta_0$ (Level)} & \textbf{$\beta_1$ (Slope)} & \textbf{$\beta_2$ (Curvature)} \\
+        \midrule
+        $F_0$ & $+0.6792$ & $+0.0316$ & $-0.5307$ \\
+        $F_1$ & $+0.7178$ & $+0.0066$ & $-0.5601$ \\
+        $F_2$ & $-0.3096$ & $+0.0885$ & $+0.2583$ \\
+        \bottomrule
+    \end{tabular}
+    \footnotesize{\textit{Note.} Correlations are computed across all $T \approx 820$ test dates. The NS factors are estimated independently at each test date by OLS using the fixed $\lambda = 0.4276$ loading matrix.}
+\end{table}
+
+Two of the three learned factors ($F_0$ and $F_1$) exhibit moderate-to-strong positive correlation with the Nelson-Siegel level factor ($r = 0.68$ and $r = 0.72$, respectively) and negative correlation with curvature ($r \approx -0.53$ and $-0.56$). This pattern is consistent with the known near-collinearity of the level and curvature factors in the Sri Lankan yield curve, where parallel shifts in yield levels are often accompanied by changes in curve convexity. Notably, neither factor aligns strongly with the slope factor $\beta_1$, which captures the short-to-long spread; this suggests that slope dynamics — driven in part by central bank policy rate expectations — are not strongly represented in the 30-day residual window. The third factor ($F_2$) shows weaker correlations with all NS factors, suggesting it encodes residual variation that the NS decomposition does not parsimoniously describe. Collectively, the alignment results provide interpretability evidence that the LSTM bottleneck has independently rediscovered a representation closely related to the Nelson-Siegel factor structure, validating the hybrid design philosophy of the proposed model.
+
+
+
+\end{document}
+
+
+

@@ -1,0 +1,71 @@
+{
+  "reference": "Lee, Sang-Heon (2023). SSRN 4447541.",
+  "horizons": [
+    {
+      "horizon": 1,
+      "dlns_rmse": 5.3389,
+      "rw_rmse": 3.8984,
+      "gen1_rmse": 5.4657,
+      "varb_rmse": 4.2084,
+      "dns_rmse": 4.1914,
+      "beats_rw": false,
+      "beats_varb": false,
+      "beats_gen1": true
+    },
+    {
+      "horizon": 5,
+      "dlns_rmse": 5.502,
+      "rw_rmse": 4.8814,
+      "gen1_rmse": 5.4016,
+      "varb_rmse": 4.9067,
+      "dns_rmse": 4.8302,
+      "beats_rw": false,
+      "beats_varb": false,
+      "beats_gen1": false
+    },
+    {
+      "horizon": 10,
+      "dlns_rmse": 5.794,
+      "rw_rmse": 5.0909,
+      "gen1_rmse": 5.6108,
+      "varb_rmse": 4.9828,
+      "dns_rmse": 4.9543,
+      "beats_rw": false,
+      "beats_varb": false,
+      "beats_gen1": false
+    },
+    {
+      "horizon": 15,
+      "dlns_rmse": 5.4876,
+      "rw_rmse": 5.4179,
+      "gen1_rmse": 5.5834,
+      "varb_rmse": 5.1109,
+      "dns_rmse": 5.2027,
+      "beats_rw": false,
+      "beats_varb": false,
+      "beats_gen1": true
+    },
+    {
+      "horizon": 20,
+      "dlns_rmse": 6.2599,
+      "rw_rmse": 5.5993,
+      "gen1_rmse": 6.3468,
+      "varb_rmse": 5.2878,
+      "dns_rmse": 5.4376,
+      "beats_rw": false,
+      "beats_varb": false,
+      "beats_gen1": true
+    },
+    {
+      "horizon": 30,
+      "dlns_rmse": 6.1339,
+      "rw_rmse": 6.3333,
+      "gen1_rmse": 6.5554,
+      "varb_rmse": 5.9944,
+      "dns_rmse": 5.9214,
+      "beats_rw": true,
+      "beats_varb": false,
+      "beats_gen1": true
+    }
+  ]
+}

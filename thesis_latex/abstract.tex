@@ -1,0 +1,14 @@
+% ============================================================
+%  Abstract
+%  Project: NS-Residual LSTM — Yield Curve Forecasting
+%  Author : G E U Perera | 239169C | Dept. of CSE, UoM
+% ============================================================
+
+\begin{abstract}
+
+Accurate yield curve forecasting is essential for monetary policy, sovereign debt management, and financial risk pricing. Traditional parametric models such as the Dynamic Nelson-Siegel (DNS) framework are interpretable but impose rigid assumptions on curve shape and linear factor dynamics that break down during periods of extreme market volatility. Conversely, pure deep learning approaches are prone to overfitting in developing-market settings where historical data is limited. To address this bias-variance trade-off, we propose the \textbf{NS-Residual LSTM} — a hybrid architecture in which the DNS model generates a structural multi-step yield forecast and a two-layer LSTM network predicts the systematic residual deviation. The final forecast is the sum of both components: $\hat{\mathbf{y}}_{t+h} = \hat{\mathbf{y}}^{\text{DNS}}_{t+h} + \hat{\mathbf{r}}^{\text{LSTM}}_{t+h}$. Trained on daily Sri Lanka government bond yields (9 maturities, 2010--2026) across six forecast horizons (1 to 30 trading days), the proposed model outperforms the Static Nelson-Siegel benchmark at four of six horizons with statistical significance ($p < 0.01$, Diebold-Mariano test) and consistently achieves lower RMSE than all competing deep learning architectures evaluated.
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} Yield curve forecasting; Nelson-Siegel model; LSTM; Hybrid deep learning; Term structure of interest rates; Sri Lanka bond market
+
+\end{abstract}

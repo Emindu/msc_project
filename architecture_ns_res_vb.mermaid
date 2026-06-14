@@ -1,0 +1,112 @@
+flowchart TD
+    classDef input  fill:#1F3283,stroke:#1F3283,color:#fff
+    classDef dns    fill:#E65100,stroke:#E65100,color:#fff
+    classDef scale  fill:#37474F,stroke:#37474F,color:#fff
+    classDef lstm   fill:#0277BD,stroke:#0277BD,color:#fff
+    classDef factor fill:#6A1B9A,stroke:#6A1B9A,color:#fff
+    classDef decode fill:#1B5E20,stroke:#1B5E20,color:#fff
+    classDef recon  fill:#004D40,stroke:#004D40,color:#fff
+    classDef loss   fill:#B71C1C,stroke:#B71C1C,color:#fff
+    classDef note   fill:#FFF9C4,stroke:#F9A825,color:#333
+    classDef out    fill:#1F3283,stroke:#0D47A1,color:#fff
+
+    %%  RAW DATA 
+    RAW["Raw Bond Yields\n12 maturities x 5613 days\n3M 6M 1Y 2Y 3Y 4Y 5Y 6Y 7Y 8Y 9Y 10Y 15Y\n43.2% missing values"]:::input
+
+    RAW --> IMPUTE["Cubic Spline Imputation\nfill gaps per maturity column\noutput: (5613 x 12) complete"]:::input
+
+    %%  SCALING BRANCH 
+    IMPUTE --> YSCALE["MinMaxScaler on yields\nfit on TRAIN days only\nscale each maturity to -1...+1\noutput: scaled-yields (N x 12)"]:::scale
+
+    %%  NS FACTOR BRANCH 
+    IMPUTE --> LAMBDA["Optimise lambda\nminimise total OLS SSE\nminimize-scalar bounds 0.01-1.0\nlambda = 0.1941\ncurvature peak at 5.15Y"]:::dns
+
+    LAMBDA --> LOAD["NS Loading Matrix A\nA shape: (12 x 3)\ncol-0 = ones\ncol-1 = 1-exp-lt div lt\ncol-2 = col-1 minus exp-lt"]:::dns
+
+    LOAD --> OLS["OLS per day\nbeta = inv-AtA x At x y\nfit all 5613 days\noutput: NS-factors (N x 3)\nbeta0=Level beta1=Slope beta2=Curvature"]:::dns
+
+    OLS --> FSCALE["StandardScaler on NS factors\nfit on TRAIN days only\nmean=0 std=1\noutput: scaled-factors (N x 3)"]:::scale
+
+    %%  VAR(1) DYNAMICS 
+    OLS --> VAR["VAR-1 on training factors\nX-var = concat(F-t, ones)\nW = lstsq(X-var, F-t+1)\nA-var (3x3) c-var (3x1)"]:::dns
+
+    VAR --> HSTEP["h-step forecast operator\nA-h = matrix-power(A-var, h)\nA-sum = I + A + ... + A^(h-1)\nc-h = A-sum x c-var"]:::dns
+
+    HSTEP --> DNSPRED["DNS Forecast  y-DNS\nf-hat = A-h x f-t + c-h\ny-DNS = A-mat x f-hat\noutput: (batch x 12) in pct space\ncomputed for all 6 horizons"]:::dns
+
+    %%  INPUT WINDOW ASSEMBLY 
+    YSCALE --> WINDOW["Input Window Assembly\nfor each day t:\nconcat scaled-yields(t-29..t)\nwith scaled-factors(t-29..t)\noutput: X shape (batch, 30, 15)"]:::input
+
+    FSCALE --> WINDOW
+
+    %%  RESIDUAL TARGET 
+    IMPUTE --> RESIDUAL["Residual Computation\nfor each horizon h and sample i:\nr = actual-yield[i+window+h-1]\n  minus y-DNS[i for horizon h]\noutput: (N x 12) per horizon"]:::dns
+
+    DNSPRED --> RESIDUAL
+
+    RESIDUAL --> RSCALE["StandardScaler on residuals\nfit on TRAIN split only\nseparate scaler per horizon\noutput: r-scaled (N x 12)"]:::scale
+
+    %%  6 INDEPENDENT MODELS (one shown in full) 
+    NOTE6(["6 fully independent\nNSAugModel instances\none per forecast horizon\n1d 5d 10d 15d 20d 30d\nno shared weights"]):::note
+
+    WINDOW --> NOTE6
+
+    subgraph NSAugModel ["NSAugModel  --  one instance per horizon  (architecture identical for all 6)"]
+        direction TB
+
+        IN["Input X\nbatch x 30 x 15\n30-day window\n15-dim per step"]:::input
+
+        subgraph ENCODER ["NSAugEncoder"]
+            direction TB
+            LSTM["LSTM\ninput-size = 15\nhidden-size = 64\nnum-layers = 2\nbatch-first = True\ndropout = 0.30\noutput: (batch, 30, 64)"]:::lstm
+            LASTH["Last Hidden State only\nh[:, -1, :]\noutput: (batch, 64)\ndiscards steps 0..28"]:::lstm
+            FP1["Linear  64 -> 32"]:::factor
+            FP2["Tanh activation\nbounds output in -1..+1"]:::factor
+            FP3["Dropout  p=0.30"]:::factor
+            FP4["Linear  32 -> 3"]:::factor
+            FP5["Tanh activation\nfinal latent factors\noutput: (batch, 3)\nmirrors NS 3-factor structure"]:::factor
+            LSTM --> LASTH --> FP1 --> FP2 --> FP3 --> FP4 --> FP5
+        end
+
+        subgraph DECODER ["NeuralDecoder"]
+            direction TB
+            D1["Linear  3 -> 32"]:::decode
+            D2["Tanh activation"]:::decode
+            D3["Dropout  p=0.30"]:::decode
+            D4["Linear  32 -> 12\nno final activation\nunbounded output for signed residuals\noutput: (batch, 12)"]:::decode
+            D1 --> D2 --> D3 --> D4
+        end
+
+        IN --> LSTM
+        FP5 --> D1
+    end
+
+    NOTE6 --> IN
+
+    %%  LOSS 
+    RSCALE --> LOSS["MSE Loss\nloss = mean(r-hat minus r-scaled)^2\ngradient flows only within\none horizon model\nno cross-horizon interference"]:::loss
+    D4 --> LOSS
+
+    %%  TRAINING SETUP 
+    LOSS --> OPTIM["AdamW Optimiser\nlr = from HORIZON-CONFIGS\nweight-decay = 1e-4\ngradient clip max-norm = 1.0"]:::note
+
+    OPTIM --> SCHED["ReduceLROnPlateau\npatience = 5\nfactor = 0.5\nmin-lr = 1e-5"]:::note
+
+    SCHED --> ESTOP["Early Stopping\npatience = 20\nrestore best weights\ntrained per horizon independently"]:::note
+
+    %%  INFERENCE 
+    D4 --> UNSCALE["Inverse StandardScaler\nper-horizon scaler\nrestore residual to pct space\noutput: r-hat (batch x 12) in pct"]:::scale
+
+    UNSCALE --> RECON["Final Reconstruction\ny-final = y-DNS + r-hat\noutput: (batch x 12) in pct space\nfull yield curve forecast"]:::recon
+
+    DNSPRED --> RECON
+
+    RECON --> OUTH1["h=1d forecast\n(batch x 12)"]:::out
+    RECON --> OUTH2["h=5d forecast\n(batch x 12)"]:::out
+    RECON --> OUTH3["h=10d forecast\n(batch x 12)"]:::out
+    RECON --> OUTH4["h=15d forecast\n(batch x 12)"]:::out
+    RECON --> OUTH5["h=20d forecast\n(batch x 12)"]:::out
+    RECON --> OUTH6["h=30d forecast\n(batch x 12)"]:::out
+
+    %%  PARAM COUNT 
+    PARAMS(["Parameter count per model\nLSTM:   4 x (15+64+1) x 64 x 2 = 51840 approx\nFactor proj:  64x32 + 32 + 32x3 + 3 = 2179\nDecoder:  3x32 + 32 + 32x12 + 12 = 524\nTotal per model: ~13000\nTotal all 6 models: ~78000"]):::note

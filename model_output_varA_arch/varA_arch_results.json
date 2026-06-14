@@ -1,0 +1,240 @@
+{
+  "rw_by_horizon": {
+    "1": 1.2468360662460327,
+    "5": 1.9983333349227905,
+    "10": 2.2193305492401123,
+    "15": 2.594834566116333,
+    "20": 3.2455849647521973,
+    "30": 4.176578521728516
+  },
+  "architectures": {
+    "A-LSTM": {
+      "1": {
+        "rmse": 2.0341,
+        "epochs": 53,
+        "beats_rw": false,
+        "params": 55852
+      },
+      "5": {
+        "rmse": 2.134,
+        "epochs": 57,
+        "beats_rw": false,
+        "params": 55852
+      },
+      "10": {
+        "rmse": 2.8154,
+        "epochs": 34,
+        "beats_rw": false,
+        "params": 55852
+      },
+      "15": {
+        "rmse": 2.9512,
+        "epochs": 31,
+        "beats_rw": false,
+        "params": 55852
+      },
+      "20": {
+        "rmse": 3.0692,
+        "epochs": 39,
+        "beats_rw": true,
+        "params": 55852
+      },
+      "30": {
+        "rmse": 2.9886,
+        "epochs": 33,
+        "beats_rw": true,
+        "params": 55852
+      }
+    },
+    "A-GRU": {
+      "1": {
+        "rmse": 2.069,
+        "epochs": 60,
+        "beats_rw": false,
+        "params": 42540
+      },
+      "5": {
+        "rmse": 2.2687,
+        "epochs": 44,
+        "beats_rw": false,
+        "params": 42540
+      },
+      "10": {
+        "rmse": 2.6376,
+        "epochs": 44,
+        "beats_rw": false,
+        "params": 42540
+      },
+      "15": {
+        "rmse": 2.7754,
+        "epochs": 41,
+        "beats_rw": false,
+        "params": 42540
+      },
+      "20": {
+        "rmse": 2.6391,
+        "epochs": 36,
+        "beats_rw": true,
+        "params": 42540
+      },
+      "30": {
+        "rmse": 3.137,
+        "epochs": 43,
+        "beats_rw": true,
+        "params": 42540
+      }
+    },
+    "A-CNN": {
+      "1": {
+        "rmse": 2.8552,
+        "epochs": 30,
+        "beats_rw": false,
+        "params": 22348
+      },
+      "5": {
+        "rmse": 2.8058,
+        "epochs": 33,
+        "beats_rw": false,
+        "params": 22348
+      },
+      "10": {
+        "rmse": 2.8917,
+        "epochs": 31,
+        "beats_rw": false,
+        "params": 22348
+      },
+      "15": {
+        "rmse": 3.1667,
+        "epochs": 30,
+        "beats_rw": false,
+        "params": 22348
+      },
+      "20": {
+        "rmse": 3.2604,
+        "epochs": 28,
+        "beats_rw": false,
+        "params": 22348
+      },
+      "30": {
+        "rmse": 3.3712,
+        "epochs": 28,
+        "beats_rw": true,
+        "params": 22348
+      }
+    },
+    "A-MLP": {
+      "1": {
+        "rmse": 2.2478,
+        "epochs": 73,
+        "beats_rw": false,
+        "params": 57068
+      },
+      "5": {
+        "rmse": 2.3568,
+        "epochs": 119,
+        "beats_rw": false,
+        "params": 57068
+      },
+      "10": {
+        "rmse": 2.7841,
+        "epochs": 49,
+        "beats_rw": false,
+        "params": 57068
+      },
+      "15": {
+        "rmse": 2.9099,
+        "epochs": 39,
+        "beats_rw": false,
+        "params": 57068
+      },
+      "20": {
+        "rmse": 3.0602,
+        "epochs": 40,
+        "beats_rw": true,
+        "params": 57068
+      },
+      "30": {
+        "rmse": 3.7566,
+        "epochs": 32,
+        "beats_rw": true,
+        "params": 57068
+      }
+    },
+    "A-CNN+GRU": {
+      "1": {
+        "rmse": 2.4094,
+        "epochs": 39,
+        "beats_rw": false,
+        "params": 47564
+      },
+      "5": {
+        "rmse": 2.5135,
+        "epochs": 48,
+        "beats_rw": false,
+        "params": 47564
+      },
+      "10": {
+        "rmse": 2.5575,
+        "epochs": 32,
+        "beats_rw": false,
+        "params": 47564
+      },
+      "15": {
+        "rmse": 2.7131,
+        "epochs": 30,
+        "beats_rw": false,
+        "params": 47564
+      },
+      "20": {
+        "rmse": 2.8348,
+        "epochs": 33,
+        "beats_rw": true,
+        "params": 47564
+      },
+      "30": {
+        "rmse": 4.0193,
+        "epochs": 29,
+        "beats_rw": true,
+        "params": 47564
+      }
+    },
+    "A-Attn": {
+      "1": {
+        "rmse": 2.5982,
+        "epochs": 56,
+        "beats_rw": false,
+        "params": 5708
+      },
+      "5": {
+        "rmse": 2.7815,
+        "epochs": 37,
+        "beats_rw": false,
+        "params": 5708
+      },
+      "10": {
+        "rmse": 2.4998,
+        "epochs": 74,
+        "beats_rw": false,
+        "params": 5708
+      },
+      "15": {
+        "rmse": 3.0978,
+        "epochs": 37,
+        "beats_rw": false,
+        "params": 5708
+      },
+      "20": {
+        "rmse": 3.4667,
+        "epochs": 41,
+        "beats_rw": false,
+        "params": 5708
+      },
+      "30": {
+        "rmse": 2.7958,
+        "epochs": 60,
+        "beats_rw": true,
+        "params": 5708
+      }
+    }
+  }
+}

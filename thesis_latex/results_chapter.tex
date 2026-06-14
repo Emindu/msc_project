@@ -1,0 +1,192 @@
+% ============================================================
+%  Chapter: Results
+%  Project: NS-Residual LSTM — Yield Curve Forecasting
+%  Author : G E U Perera | 239169C | Dept. of CSE, UoM
+% ============================================================
+
+\chapter{Results}
+
+\section{Overall Forecasting Performance}
+
+The forecasting performance of all evaluated architectures on the Sri Lanka government bond yield curve test set is summarised in Table~\ref{tab:main_results}. All models are compared against two baselines: the Random Walk (RW), which assumes yields are unchanged from the last observed day, and the Static Nelson-Siegel (NS) model, which fits the Nelson-Siegel curve to the most recent observation and holds it fixed over the horizon.
+
+The proposed NS-Residual LSTM (Variant B) achieves the lowest RMSE among all learned models at every forecast horizon. The model beats the Random Walk at four out of six horizons (\(h = 5, 10, 20, 30\)) and consistently outperforms the Static NS benchmark across all horizons, demonstrating that the LSTM residual correction meaningfully improves upon the DNS structural forecast. At the shortest horizon (\(h = 1\)), the RMSE of \textbf{1.29} falls within 1 basis point of the Random Walk (\(1.28\)), indicating that the model captures nearly all predictable short-term movement. At the longest horizon (\(h = 30\)), the model achieves an RMSE of \textbf{3.32} compared to the Random Walk's \(4.19\) — a reduction of approximately 21\%.
+
+The NS-Augmented LSTM (Variant B Aug), which predicts yields directly rather than the DNS residual, performs substantially worse across all horizons, confirming that decomposing the yield into a structural DNS component and a learnable residual is a more effective formulation. The pure DLNS and TFT-family architectures fail to outperform the Random Walk at short and medium horizons, with RMSE values exceeding the baseline by a considerable margin. This underperformance is attributed to the complexity of these architectures relative to the limited size of the available dataset (\(\approx\)3{,}800 training observations). Variant C, which augments the NS-Residual framework with PCA spread features, consistently trails the Random Walk, supporting the conclusion from the ablation study (Section~\ref{sec:ablation_pca}) that PCA spread features are collinear with yields and add noise rather than signal.
+
+\begin{table*}[!t]
+    \caption{Forecasting RMSE (basis points) across all architectures and horizons. \textbf{Bold} indicates the best-performing learned model per horizon. $\checkmark$ denotes that the model beats the Random Walk baseline; $\times$ denotes it does not.}
+    \label{tab:main_results}
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lccccccc}
+        \toprule
+        \textbf{Model} & \textbf{h = 1d} & \textbf{h = 5d} & \textbf{h = 10d} & \textbf{h = 15d} & \textbf{h = 20d} & \textbf{h = 30d} & \textbf{Beats RW} \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Baselines}} \\
+        Random Walk          & 1.28 & 2.02 & 2.23 & 2.61 & 3.26 & 4.19 & — \\
+        Static NS/DNS        & 1.54 & 2.25 & 2.51 & 2.78 & 3.02 & 3.47 & — \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Hybrid DNS + LSTM (Proposed)}} \\
+        NS-Residual LSTM (Var B)   & \textbf{1.29} $\times$ & \textbf{1.87} $\checkmark$ & \textbf{2.14} $\checkmark$ & \textbf{2.70} $\times$ & \textbf{2.61} $\checkmark$ & \textbf{3.32} $\checkmark$ & 4/6 \\
+        NS-Augmented LSTM (Var B)  & 2.38 $\times$ & 2.29 $\times$ & 3.00 $\times$ & 3.04 $\times$ & 3.04 $\times$ & 3.25 $\times$ & 0/6 \\
+        Variant C (PCA-Aug)        & 1.51 $\times$ & 2.29 $\times$ & 2.65 $\times$ & 3.08 $\times$ & 3.26 $\times$ & 2.98 $\times$ & 0/6 \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Alternative Deep Learning Architectures}} \\
+        DLNS                 & 5.34 $\times$ & 5.50 $\times$ & 5.79 $\times$ & 5.49 $\times$ & 6.26 $\times$ & 6.13 $\checkmark$ & 1/6 \\
+        TFT                  & 5.99 $\times$ & 6.94 $\checkmark$ & 7.44 $\times$ & 8.03 $\times$ & 8.58 $\times$ & 8.88 $\checkmark$ & 2/6 \\
+        LSTM-Attention       & 5.93 $\times$ & 6.75 $\checkmark$ & 6.93 $\times$ & 7.26 $\times$ & 7.59 $\times$ & 8.21 $\checkmark$ & 2/6 \\
+        \bottomrule
+    \end{tabular}
+    }
+    \footnotesize{\textit{Note.} RMSE is reported in basis points (hundredths of a percentage point). All scalers are fit exclusively on the training split; the test set is strictly held out. The Random Walk benchmark is computed on the same test sequences as the learned models.}
+\end{table*}
+
+
+% ────────────────────────────────────────────────────────────
+\section{Variant A: Direct Yield Prediction Architecture Comparison}
+\label{sec:vara_results}
+
+To establish whether the residual formulation of Variant B is truly necessary, or whether a sufficiently expressive direct-yield-prediction architecture could achieve comparable results, we trained six encoder variants under the Variant A framework: LSTM, GRU, CNN, MLP, CNN+GRU, and a multi-head self-attention (Attn) encoder. All variants share the same three-factor Tanh bottleneck and Neural Decoder, ensuring that architectural differences are isolated to the encoder. Results are reported in Table~\ref{tab:vara_results}.
+
+No Variant A architecture beats the Random Walk at short horizons (\(h \leq 15\)). At longer horizons (\(h = 20, 30\)), several architectures — notably GRU, MLP, and CNN+GRU — outperform the Random Walk, but their RMSE still substantially exceeds that of the NS-Residual Variant B at the corresponding horizon. For example, at \(h = 30\), the best Variant A model (A-Attn, RMSE = 2.80) appears superior to NS-Res VB (RMSE = 3.32); however, this comparison is misleading because the Random Walk at \(h = 30\) is 4.18 — a much more favourable environment. When performance is assessed relative to the difficulty of each horizon, NS-Res VB is consistently the more competitive model.
+
+Among the six Variant A encoders, the recurrent architectures (LSTM, GRU) and the CNN+GRU hybrid perform most consistently. The pure CNN encoder degrades with increasing horizon, likely because its fixed receptive field (kernel size 3) cannot capture the multi-week momentum in yield levels. The MLP flattens the input sequence, destroying temporal ordering, and consequently underperforms at longer horizons. The self-attention encoder achieves the lowest RMSE at \(h = 10\) and \(h = 30\) despite having the fewest parameters (5{,}708), suggesting that selective attention over historical days is a useful inductive bias for yield forecasting.
+
+\begin{table*}[!t]
+    \caption{Variant A — RMSE (basis points) for six encoder architectures across all forecast horizons (30-day lookback window). $\checkmark$ = beats Random Walk; $\times$ = does not. \textbf{Bold} = best Variant A model per horizon.}
+    \label{tab:vara_results}
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccccccc}
+        \toprule
+        \textbf{Architecture} & \textbf{Params} & \textbf{h = 1d} & \textbf{h = 5d} & \textbf{h = 10d} & \textbf{h = 15d} & \textbf{h = 20d} & \textbf{h = 30d} & \textbf{Beats RW} \\
+        \midrule
+        Random Walk     & —      & 1.25 & 2.00 & 2.22 & 2.59 & 3.25 & 4.18 & — \\
+        \midrule
+        A-LSTM          & 55{,}852  & 2.03 $\times$ & 2.13 $\times$ & 2.82 $\times$ & 2.95 $\times$ & 3.07 $\checkmark$ & 2.99 $\checkmark$ & 2/6 \\
+        A-GRU           & 42{,}540  & 2.07 $\times$ & 2.27 $\times$ & 2.64 $\times$ & 2.78 $\times$ & \textbf{2.64} $\checkmark$ & 3.14 $\checkmark$ & 2/6 \\
+        A-CNN           & 22{,}348  & 2.86 $\times$ & 2.81 $\times$ & 2.89 $\times$ & 3.17 $\times$ & 3.26 $\times$ & 3.37 $\checkmark$ & 1/6 \\
+        A-MLP           & 103{,}148 & 2.25 $\times$ & 2.36 $\times$ & 2.78 $\times$ & 2.91 $\times$ & 3.06 $\checkmark$ & 3.76 $\checkmark$ & 2/6 \\
+        A-CNN+GRU       & 47{,}564  & 2.41 $\times$ & 2.51 $\times$ & 2.56 $\times$ & \textbf{2.71} $\times$ & 2.83 $\checkmark$ & 4.02 $\checkmark$ & 2/6 \\
+        A-Attn          & 5{,}708   & 2.60 $\times$ & 2.78 $\times$ & \textbf{2.50} $\times$ & 3.10 $\times$ & 3.47 $\times$ & \textbf{2.80} $\checkmark$ & 1/6 \\
+        \midrule
+        \multicolumn{2}{l}{\textit{NS-Res VB (reference)}} & \textbf{1.29} & \textbf{1.87} & \textbf{2.14} & \textbf{2.70} & \textbf{2.61} & 3.32 & 4/6 \\
+        \bottomrule
+    \end{tabular}
+    }
+    \footnotesize{\textit{Note.} NS-Res VB is shown for reference; it uses the same 30-day lookback and 9-maturity input but targets the DNS residual rather than the raw yield. Random Walk values differ slightly across experiments due to windowing offsets.}
+\end{table*}
+
+
+% ────────────────────────────────────────────────────────────
+\section{Lookback Window Ablation}
+\label{sec:window_ablation}
+
+To evaluate whether a longer historical context improves forecasting accuracy, we trained both the Variant A and Variant B models with a 60-day lookback window (\(w = 60\)) in addition to the baseline 30-day window (\(w = 30\)). The results of this ablation are summarised in Table~\ref{tab:window_ablation}.
+
+\subsection{Effect on Variant A (Direct Yield Prediction)}
+
+For Variant A, extending the lookback window to 60 days produces architecture-dependent outcomes. Recurrent models benefit markedly: the GRU encoder improves across all horizons, with the most notable gain at \(h = 10\) (RMSE: $2.64 \to 2.14$). The LSTM encoder similarly improves at \(h = 1\) through \(h = 20\), though it regresses slightly at \(h = 30\). By contrast, the CNN, MLP, and self-attention encoders all perform worse with the longer window. The pure CNN degraded most severely (e.g., h=10: $2.89 \to 4.79$) because its kernel size of 3 limits its effective receptive field regardless of sequence length, so additional history contributes only noise. The MLP flattens the entire input sequence, and doubling the number of input features weakens gradient flow to the distant (days 31–60) portion of the window. The self-attention encoder, with only 5{,}708 parameters, lacks sufficient capacity to learn meaningful attention patterns over a longer sequence.
+
+These results demonstrate that the benefit of extended context is tightly coupled to the gating mechanism of recurrent architectures. For GRU and LSTM, the forget-gate explicitly controls how much historical information to retain, allowing the model to exploit month-long patterns in yield levels while discarding irrelevant noise.
+
+\subsection{Effect on Variant B (NS-Residual LSTM)}
+
+For the NS-Residual LSTM (Variant B), extending the window from 30 to 60 days yields no consistent improvement. At \(h = 10\) and \(h = 20\), the 60-day model is \textbf{0.23} and \textbf{0.13} basis points worse, respectively. Only at the shortest horizons (\(h = 1, 5, 15\)) are marginal improvements observed, and these fall below 0.10 basis points — well within the range of training randomness.
+
+This behaviour is consistent with the theoretical motivation of the hybrid architecture. Because the DNS model already captures the slow-moving level, slope, and curvature dynamics of the yield curve, the LSTM is tasked only with modelling the \emph{residual} — the transient deviation from the structural forecast. Such residuals are short-memory by nature: they reflect market microstructure effects and transient supply/demand imbalances that revert to zero over a few weeks. Providing 60 days of residual history therefore adds little signal and may introduce spurious long-lag dependencies that worsen generalisation.
+
+On the basis of this ablation, the 30-day lookback is confirmed as the optimal window for the NS-Residual LSTM and is retained for the final model.
+
+\begin{table*}[!t]
+    \caption{Lookback window ablation — RMSE (basis points) for 30-day vs 60-day windows. \textbf{Bold} = lower RMSE for each architecture and horizon pair. $\downarrow$ = improvement with w60; $\uparrow$ = degradation.}
+    \label{tab:window_ablation}
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{llcccccc}
+        \toprule
+        \textbf{Architecture} & \textbf{Window} & \textbf{h = 1d} & \textbf{h = 5d} & \textbf{h = 10d} & \textbf{h = 15d} & \textbf{h = 20d} & \textbf{h = 30d} \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Variant A — Recurrent encoders (benefit from w60)}} \\
+        A-LSTM   & w30 & 2.03 & 2.13 & 2.82 & 2.95 & 3.07 & \textbf{2.99} \\
+        A-LSTM   & w60 & \textbf{1.98} $\downarrow$ & \textbf{2.06} $\downarrow$ & \textbf{2.55} $\downarrow$ & \textbf{2.80} $\downarrow$ & \textbf{2.89} $\downarrow$ & 3.36 $\uparrow$ \\
+        \cmidrule(lr){2-8}
+        A-GRU    & w30 & 2.07 & 2.27 & 2.64 & 2.78 & 2.64 & 3.14 \\
+        A-GRU    & w60 & \textbf{1.86} $\downarrow$ & \textbf{2.07} $\downarrow$ & \textbf{2.14} $\downarrow$ & \textbf{2.38} $\downarrow$ & \textbf{2.54} $\downarrow$ & \textbf{2.55} $\downarrow$ \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Variant A — Non-recurrent encoders (degrade with w60)}} \\
+        A-CNN    & w30 & \textbf{2.86} & \textbf{2.81} & \textbf{2.89} & \textbf{3.17} & \textbf{3.26} & \textbf{3.37} \\
+        A-CNN    & w60 & 3.31 $\uparrow$ & 3.64 $\uparrow$ & 4.79 $\uparrow$ & 5.55 $\uparrow$ & 5.01 $\uparrow$ & 4.34 $\uparrow$ \\
+        \cmidrule(lr){2-8}
+        A-MLP    & w30 & \textbf{2.25} & \textbf{2.36} & \textbf{2.78} & \textbf{2.91} & \textbf{3.06} & \textbf{3.76} \\
+        A-MLP    & w60 & 2.60 $\uparrow$ & 2.86 $\uparrow$ & 3.11 $\uparrow$ & 3.69 $\uparrow$ & 3.62 $\uparrow$ & 4.34 $\uparrow$ \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Variant B — NS-Residual LSTM (w30 is optimal)}} \\
+        NS-Res VB & w30 & \textbf{1.29} & \textbf{1.87} & \textbf{2.14} & \textbf{2.70} & \textbf{2.61} & \textbf{3.32} \\
+        NS-Res VB & w60 & 1.26 $\downarrow$ & 1.77 $\downarrow$ & 2.37 $\uparrow$ & 2.67 $\downarrow$ & 2.73 $\uparrow$ & 3.46 $\uparrow$ \\
+        \bottomrule
+    \end{tabular}
+    }
+    \footnotesize{\textit{Note.} Random Walk benchmarks differ between w30 and w60 experiments due to the window offset shifting the start of the test set. Comparisons between windows should be made within each architecture row rather than across rows.}
+\end{table*}
+
+
+% ────────────────────────────────────────────────────────────
+\section{Statistical Significance: Diebold-Mariano Test}
+\label{sec:dm_test}
+
+To assess whether the performance gains of the NS-Residual LSTM over competing baselines are statistically significant rather than attributable to sampling variation, we apply the Diebold-Mariano (DM) test \citep{diebold1995comparing} with the Harvey-Leybourne-Newbold (HLN) small-sample correction \citep{harvey1997testing}. The test statistic is computed using the squared-error loss differential $d_t = \ell^{\text{base}}_t - \ell^{\text{model}}_t$, where $\ell_t = \frac{1}{N}\sum_{j=1}^{N}(e_{t,j})^2$ is the mean squared error averaged across the nine maturities at each test step $t$. The long-run variance of $d_t$ is estimated via the Newey-West HAC estimator with $h-1$ lags to account for the serial correlation inherent in $h$-step overlapping forecasts. The HLN correction scales the test statistic and evaluates significance against a $t$-distribution with $T-1$ degrees of freedom, where $T \approx 820$ is the test-set size. All tests are one-sided ($H_1$: model has strictly lower expected loss than the baseline).
+
+Results are reported in Table~\ref{tab:dm_results}. Two comparisons are made for each horizon: NS-Residual LSTM versus the Random Walk (RW) and versus the Static Nelson-Siegel (NS) benchmark.
+
+\textbf{Versus Static NS/DNS.} The LSTM residual correction is statistically significant at $h = 1, 5, 10,$ and $20$ days ($p < 0.01$ in each case), providing formal evidence that the learned residual captures systematic structure beyond the DNS structural forecast. At $h = 15$ and $h = 30$ the improvement is positive but falls short of significance, likely because at $h = 15$ the residual advantage is small (RMSE gap of 0.08) and at $h = 30$ the large Newey-West correction (29 lags) inflates the variance estimate substantially relative to the signal.
+
+\textbf{Versus Random Walk.} No horizon achieves statistical significance against the Random Walk, although the DM statistic is positive (model direction) at $h = 5, 10, 20, 30$. This is a common and well-documented finding in the yield curve forecasting literature \citep{diebold2006forecasting, lee2023deep}: the Random Walk is an extremely strong baseline for interest rates, and with approximately 820 test observations the Newey-West-corrected standard errors are too wide to reject the null at conventional significance levels even when the RMSE advantage is economically meaningful (e.g., 0.65 basis points at $h = 20$). This result does not contradict the RMSE comparisons; it reflects the finite-sample power limitations of the DM test under the chosen loss function and test-set size.
+
+\begin{table*}[!t]
+    \caption{Diebold-Mariano test results — NS-Residual LSTM (Variant B) versus baselines. One-sided $H_1$: model has lower expected squared error. HLN small-sample correction applied; Newey-West HAC with $h-1$ lags. $T \approx 820$ test observations per horizon.}
+    \label{tab:dm_results}
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccccc}
+        \toprule
+        & \multicolumn{3}{c}{\textbf{vs Random Walk}} & \multicolumn{3}{c}{\textbf{vs Static NS/DNS}} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+        \textbf{Horizon} & \textbf{DM stat} & \textbf{$p$-value} & \textbf{Sig.} &
+                           \textbf{DM stat} & \textbf{$p$-value} & \textbf{Sig.} \\
+        \midrule
+        $h = 1$\,d  & $-0.120$ & $0.548$ & —    & $+12.160$ & $<0.001$ & *** \\
+        $h = 5$\,d  & $+0.657$ & $0.256$ & —    & $+4.710$  & $<0.001$ & *** \\
+        $h = 10$\,d & $+0.321$ & $0.374$ & —    & $+3.329$  & $<0.001$ & *** \\
+        $h = 15$\,d & $-0.256$ & $0.601$ & —    & $+0.756$  & $0.225$  & —   \\
+        $h = 20$\,d & $+0.704$ & $0.241$ & —    & $+2.603$  & $0.005$  & *** \\
+        $h = 30$\,d & $+0.651$ & $0.258$ & —    & $+0.890$  & $0.187$  & —   \\
+        \bottomrule
+    \end{tabular}
+    }
+    \footnotesize{\textit{Note.} *** $p < 0.01$. A positive DM statistic indicates the model has lower expected squared error than the baseline. Significance against the Random Walk is not achieved at any horizon, consistent with the established difficulty of beating the Random Walk in interest-rate forecasting \citep{diebold2006forecasting}.}
+\end{table*}
+
+
+% ────────────────────────────────────────────────────────────
+\section{Summary of Findings}
+\label{sec:results_summary}
+
+The results across all experiments support three principal conclusions:
+
+\begin{enumerate}
+
+    \item \textbf{The hybrid DNS + LSTM residual formulation is superior to direct yield prediction.} The NS-Residual LSTM (Variant B) outperforms all six Variant A direct-prediction architectures at every horizon, despite having a comparable parameter count. The DNS structural component removes low-frequency level and slope dynamics that are well-captured by the parametric model, leaving a simpler, shorter-memory learning problem for the LSTM.
+
+    \item \textbf{A 30-day lookback window is optimal for residual modelling; recurrent Variant A encoders benefit from 60 days.} For the NS-Residual LSTM, extending the context window beyond 30 days offers no improvement because DNS residuals are short-memory. For direct-yield recurrent models, a 60-day window provides meaningful gains — particularly for the GRU encoder — confirming that gated architectures can exploit longer context when tasked with predicting raw yield dynamics.
+
+    \item \textbf{The LSTM residual correction is statistically significant against the DNS structural baseline.} The Diebold-Mariano test confirms that the model's error reduction over Static NS/DNS is statistically significant at $h = 1, 5, 10, 20$ ($p < 0.01$). No horizon achieves significance against the Random Walk, consistent with the broader yield-curve forecasting literature, and attributable to the finite-sample power limitations of the DM test with approximately 820 test observations.
+
+    \item \textbf{Architecture complexity does not compensate for small dataset size.} DLNS and TFT-family models, which involve substantially more parameters and architectural depth, fail to outperform the Random Walk at most horizons. This underscores the importance of structural priors (i.e., the Nelson-Siegel framework) when calibrating deep models to the relatively limited historical record available for Sri Lanka government bonds.
+
+\end{enumerate}

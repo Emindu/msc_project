@@ -1,0 +1,65 @@
+flowchart TD
+    subgraph INPUT["INPUT  ·  30-day look-back window"]
+        X["X  ∈ ℝ^{30 × 12}\n30 time steps × 12 maturities\n(0.25Y, 0.5Y, 1Y, 2Y, 3Y, 4Y, 6Y, 7Y, 8Y, 9Y, 10Y, 15Y)\nScaled to [−1, 1] via MinMaxScaler"]
+    end
+
+    subgraph PREPROC["PRE-PROCESSING"]
+        CS["Cubic Spline Imputation\n(cross-maturity, per day)"]
+        MM["MinMaxScaler  →  [−1, 1]\n(per maturity, fit on train set)"]
+    end
+
+    subgraph ENCODER["LSTM ENCODER"]
+        L1["LSTM Layer 1\ninput_size=12 · hidden_size=64\ndropout between layers"]
+        L2["LSTM Layer 2\nhidden_size=64"]
+        LH["Last Hidden State  h_T  ∈ ℝ^64\n(sequence summarised)"]
+        FC1["Linear  64 → 32"]
+        T1["Tanh  activation"]
+        DO1["Dropout  (p = 0.30 – 0.40)"]
+        FC2["Linear  32 → 3"]
+        T2["Tanh  activation\n(bounds factors in −1, 1)"]
+    end
+
+    subgraph BOTTLENECK["LATENT FACTORS  z ∈ ℝ³"]
+        LV["z₀  —  Level\n(parallel shift of all yields)"]
+        SL["z₁  —  Slope\n(short-end vs long-end spread)"]
+        CV["z₂  —  Curvature\n(hump shape, mid-maturity)"]
+    end
+
+    subgraph DECODER["NEURAL LOADING DECODER"]
+        FC3["Linear  3 → 32"]
+        T3["Tanh  activation"]
+        DO2["Dropout  (p = 0.30 – 0.40)"]
+        FC4["Linear  32 → 12\n(Linear output — full range [−1,1])"]
+    end
+
+    subgraph OUTPUT["OUTPUT  ·  h-step ahead forecast"]
+        YHAT["ŷ  ∈ ℝ^12\nPredicted yield curve at t + h\n(inverse-scaled → yield %)"]
+    end
+
+    subgraph TRAINING["TRAINING SETUP"]
+        LOSS["MSE Loss\nL = ‖ŷ − y_{t+h}‖²"]
+        OPT["AdamW  (lr = 3e-4 – 5e-4,  wd = 1e-4 – 1e-3)"]
+        SCHED["ReduceLROnPlateau\nfactor = 0.5,  patience = 5"]
+        CLIP["Gradient Clipping  max_norm = 1.0"]
+        ES["Early Stopping\npatience = 25 epochs"]
+    end
+
+    X --> CS --> MM
+    MM --> L1 --> L2 --> LH
+    LH --> FC1 --> T1 --> DO1 --> FC2 --> T2
+    T2 --> LV & SL & CV
+    LV & SL & CV --> FC3 --> T3 --> DO2 --> FC4
+    FC4 --> YHAT
+    YHAT --> LOSS --> OPT --> SCHED
+    OPT --> CLIP
+
+    style INPUT fill:#1F3864,color:#fff,stroke:#1F3864
+    style PREPROC fill:#2E5090,color:#fff,stroke:#2E5090
+    style ENCODER fill:#0D4C7A,color:#fff,stroke:#0D4C7A
+    style BOTTLENECK fill:#7B2D8B,color:#fff,stroke:#7B2D8B
+    style DECODER fill:#0D4C7A,color:#fff,stroke:#0D4C7A
+    style OUTPUT fill:#1F3864,color:#fff,stroke:#1F3864
+    style TRAINING fill:#2D6A2D,color:#fff,stroke:#2D6A2D
+    style LV fill:#9B3DBB,color:#fff,stroke:#9B3DBB
+    style SL fill:#9B3DBB,color:#fff,stroke:#9B3DBB
+    style CV fill:#9B3DBB,color:#fff,stroke:#9B3DBB

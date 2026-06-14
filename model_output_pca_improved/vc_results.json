@@ -1,0 +1,58 @@
+{
+  "horizons": [
+    {
+      "horizon": 1,
+      "vc_rmse": 1.5138,
+      "dns_rmse": 1.4333,
+      "rw_rmse": 1.3048,
+      "vc_beats_rw": false,
+      "vc_beats_dns": false,
+      "epochs": 57
+    },
+    {
+      "horizon": 5,
+      "vc_rmse": 2.2857,
+      "dns_rmse": 2.1591,
+      "rw_rmse": 2.0735,
+      "vc_beats_rw": false,
+      "vc_beats_dns": false,
+      "epochs": 58
+    },
+    {
+      "horizon": 10,
+      "vc_rmse": 2.6458,
+      "dns_rmse": 2.467,
+      "rw_rmse": 2.0216,
+      "vc_beats_rw": false,
+      "vc_beats_dns": false,
+      "epochs": 28
+    },
+    {
+      "horizon": 15,
+      "vc_rmse": 3.0846,
+      "dns_rmse": 2.7993,
+      "rw_rmse": 2.2077,
+      "vc_beats_rw": false,
+      "vc_beats_dns": false,
+      "epochs": 45
+    },
+    {
+      "horizon": 20,
+      "vc_rmse": 3.2557,
+      "dns_rmse": 3.0883,
+      "rw_rmse": 2.2762,
+      "vc_beats_rw": false,
+      "vc_beats_dns": false,
+      "epochs": 36
+    },
+    {
+      "horizon": 30,
+      "vc_rmse": 2.9821,
+      "dns_rmse": 3.6725,
+      "rw_rmse": 2.7418,
+      "vc_beats_rw": false,
+      "vc_beats_dns": true,
+      "epochs": 92
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# Python virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Windows / WSL alternate data stream metadata
+*.Zone.Identifier
+
+# University-provided sample reference files (copyrighted, not authored by user)
+documentation/TODO_BE_SUBMITTED/SAMPLE/
+
+# Claude Code local settings (personal paths, not project-level)
+.claude/settings.local.json
+
+# IDE settings
+.idea/
+
+# macOS
+.DS_Store

@@ -1,0 +1,195 @@
+% ============================================================
+%  Chapter: Methodology
+%  Project: NS-Residual LSTM — Yield Curve Forecasting
+%  Author : G E U Perera | 239169C | Dept. of CSE, UoM
+% ============================================================
+
+\chapter{Methodology}
+
+\section{The Nelson-Siegel Decomposition}
+
+\subsection{The Nelson-Siegel Model}
+
+The Nelson-Siegel model \citep{nelson1987parsimonious} expresses the yield at maturity $\tau$ as a linear combination of three factor loadings:
+\begin{equation}
+    y_t(\tau) = \beta_{0,t} + \beta_{1,t} \left(\frac{1 - e^{-\lambda\tau}}{\lambda\tau}\right) + \beta_{2,t} \left(\frac{1 - e^{-\lambda\tau}}{\lambda\tau} - e^{-\lambda\tau}\right)
+    \label{eq:ns}
+\end{equation}
+where $\beta_{0,t}$, $\beta_{1,t}$, and $\beta_{2,t}$ are the time-varying level, slope, and curvature factors, and $\lambda > 0$ controls the exponential decay rate and the location of the curvature hump. The loading matrix $\mathbf{\Lambda}(\lambda) \in \mathbb{R}^{N \times 3}$ is fixed once $\lambda$ is chosen. At each date $t$, the factor vector $\mathbf{f}_t = [\beta_{0,t}, \beta_{1,t}, \beta_{2,t}]^\top$ is estimated by ordinary least squares:
+\begin{equation}
+    \hat{\mathbf{f}}_t = \left(\mathbf{\Lambda}^\top \mathbf{\Lambda}\right)^{-1} \mathbf{\Lambda}^\top \mathbf{y}_t
+    \label{eq:ns_ols}
+\end{equation}
+In this work, $\lambda = 0.4276$ is fixed, determined by a grid search on the training set that minimises the average in-sample OLS fitting error across all training dates.
+
+\subsection{Dynamic Nelson-Siegel Factor Dynamics}
+
+The Dynamic Nelson-Siegel (DNS) model \citep{diebold2006forecasting} treats the factor vector as a first-order vector autoregression:
+\begin{equation}
+    \mathbf{f}_t = \boldsymbol{\mu} + \mathbf{A}(\mathbf{f}_{t-1} - \boldsymbol{\mu}) + \boldsymbol{\eta}_t, \quad \boldsymbol{\eta}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{Q})
+    \label{eq:var1}
+\end{equation}
+where $\mathbf{A} \in \mathbb{R}^{3 \times 3}$ is the autoregressive coefficient matrix and $\boldsymbol{\mu} \in \mathbb{R}^3$ is the unconditional mean. Both are estimated by OLS on training-set factor sequences. The $h$-step ahead DNS structural forecast is obtained analytically:
+\begin{equation}
+    \hat{\mathbf{f}}_{t+h|t} = \boldsymbol{\mu} + \mathbf{A}^h(\mathbf{f}_t - \boldsymbol{\mu}), \qquad \hat{\mathbf{y}}^{\text{DNS}}_{t+h} = \mathbf{\Lambda}\,\hat{\mathbf{f}}_{t+h|t}
+    \label{eq:dns_forecast}
+\end{equation}
+This structural forecast captures the smooth, slow-moving level, slope, and curvature dynamics of the yield curve. The residual $\mathbf{r}_{t+h} = \mathbf{y}_{t+h} - \hat{\mathbf{y}}^{\text{DNS}}_{t+h}$ represents transient deviations from this structural prediction and is the learning target of the LSTM.
+
+\subsection{Long Short-Term Memory Networks}
+
+Long Short-Term Memory (LSTM) networks \citep{hochreiter1997long} are a class of recurrent neural networks designed to capture long-range temporal dependencies through gating mechanisms. At each time step $t$, the LSTM computes:
+\begin{align}
+    \mathbf{i}_t &= \sigma(\mathbf{W}_i \mathbf{x}_t + \mathbf{U}_i \mathbf{h}_{t-1} + \mathbf{b}_i) \label{eq:lstm_i} \\
+    \mathbf{f}_t &= \sigma(\mathbf{W}_f \mathbf{x}_t + \mathbf{U}_f \mathbf{h}_{t-1} + \mathbf{b}_f) \label{eq:lstm_f} \\
+    \mathbf{o}_t &= \sigma(\mathbf{W}_o \mathbf{x}_t + \mathbf{U}_o \mathbf{h}_{t-1} + \mathbf{b}_o) \label{eq:lstm_o} \\
+    \mathbf{c}_t &= \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tanh(\mathbf{W}_c \mathbf{x}_t + \mathbf{U}_c \mathbf{h}_{t-1} + \mathbf{b}_c) \label{eq:lstm_c} \\
+    \mathbf{h}_t &= \mathbf{o}_t \odot \tanh(\mathbf{c}_t) \label{eq:lstm_h}
+\end{align}
+where $\mathbf{i}_t$, $\mathbf{f}_t$, $\mathbf{o}_t$ are the input, forget, and output gates; $\mathbf{c}_t$ is the cell state; $\mathbf{h}_t$ is the hidden state; $\sigma$ denotes the sigmoid function; and $\odot$ denotes element-wise multiplication. The forget gate selectively discards irrelevant historical information, making LSTMs well-suited to financial time series where short-memory residual signals must be extracted from longer yield histories.
+
+\section{Model Variants}
+
+Two model variants are evaluated in this study, both sharing the same encoder-decoder architecture but differing in their prediction target:
+
+\begin{itemize}
+    \item \textbf{Variant A — Direct Yield Prediction:} The model predicts the full yield vector $\mathbf{y}_{t+h}$ directly from the historical input window. Six encoder architectures are compared under this formulation (LSTM, GRU, CNN, MLP, CNN+GRU, and self-attention), to identify which is most effective at capturing raw yield dynamics.
+
+    \item \textbf{Variant B — NS-Residual Prediction (Proposed):} The model predicts only the DNS residual $\mathbf{r}_{t+h} = \mathbf{y}_{t+h} - \hat{\mathbf{y}}^{\text{DNS}}_{t+h}$. The final yield forecast is obtained by adding the LSTM residual correction to the DNS structural forecast. This formulation reduces the learning burden of the neural network by removing the smooth, slowly-varying DNS component from the target, leaving a shorter-memory signal for the LSTM to model.
+\end{itemize}
+
+Both variants share the same input construction (9 scaled yields + 3 NS factors, $W = 30$ days), the same two-layer LSTM encoder, and the same neural decoder. The key difference is in the training target and the reconstruction step.
+
+\section{Variant A: Direct Yield Prediction}
+
+\subsection{Input Construction}
+
+The input tensor is identical to Variant B: a sliding window of $W = 30$ trading days with 12 features per step — 9 MinMax-scaled yields concatenated with 3 StandardScaler-normalised NS factors: $\mathbf{X}_i \in \mathbb{R}^{W \times 12}$.
+
+\subsection{Encoder}
+
+Six encoder architectures are evaluated under Variant A:
+
+\begin{itemize}
+    \item \textbf{A-LSTM:} Two-layer LSTM (hidden size 64) using the final hidden state $\mathbf{h}^{(L)}_W$ as the sequence representation.
+    \item \textbf{A-GRU:} Two-layer GRU (hidden size 64) using the final hidden state.
+    \item \textbf{A-CNN:} Three stacked \texttt{Conv1d} layers (kernel size 3) followed by global average pooling over the time dimension.
+    \item \textbf{A-MLP:} The input window is flattened to $\mathbb{R}^{W \times 12}$ and passed through three fully connected layers.
+    \item \textbf{A-CNN+GRU:} A \texttt{Conv1d} feature extractor feeds into a two-layer GRU for combined local and temporal modelling.
+    \item \textbf{A-Attn:} A linear projection followed by multi-head self-attention (4 heads) and mean pooling over the time dimension.
+\end{itemize}
+
+All six encoders project to a 3-dimensional latent vector $\mathbf{z}_i \in (-1,1)^3$ via a Tanh bottleneck, enforcing a compact, bounded latent space consistent with the NS factor interpretation.
+
+\subsection{Decoder and Target}
+
+The neural decoder maps $\mathbf{z}_i$ to predicted scaled yields $\hat{\tilde{\mathbf{y}}}_{t+h} \in \mathbb{R}^9$:
+\begin{equation}
+    \hat{\tilde{\mathbf{y}}}_{t+h} = \mathbf{W}_{\text{dec}} \cdot \tanh(\mathbf{W}_{\text{hid}}\,\mathbf{z}_i + \mathbf{b}_{\text{hid}}) + \mathbf{b}_{\text{dec}}
+    \label{eq:vara_decoder}
+\end{equation}
+The training target is the MinMax-scaled actual yield $\tilde{\mathbf{y}}_{t+h}$, and the loss is MSE in scaled space. For evaluation, predictions are inverse-scaled to percentage space and RMSE is computed against the actual yields.
+
+\section{Variant B: NS-Residual LSTM Architecture (Proposed)}
+
+\subsection{Input Construction}
+
+At each time step, the model receives a sliding window of $W = 30$ consecutive trading days. For day $i$, two input streams are constructed: the MinMax-scaled yield matrix $\tilde{\mathbf{Y}}_i \in \mathbb{R}^{W \times N}$ and the StandardScaler-normalised NS factor matrix $\tilde{\mathbf{F}}_i \in \mathbb{R}^{W \times 3}$. Both scalers are fitted exclusively on the training split. The two streams are concatenated along the feature axis to form the final input tensor $\mathbf{X}_i = [\tilde{\mathbf{Y}}_i \,\|\, \tilde{\mathbf{F}}_i] \in \mathbb{R}^{W \times 12}$, giving the encoder 12 features per time step — 9 scaled yields and 3 scaled NS factors.
+
+\subsection{Encoder}
+
+The encoder is a two-layer LSTM that processes the input sequence $\mathbf{X}_i$ and produces a compact latent representation:
+\begin{equation}
+    \mathbf{z}_i = \tanh\!\left(\mathbf{W}_2 \cdot \text{ReLU}(\mathbf{W}_1 \cdot \mathbf{h}^{(L)}_W + \mathbf{b}_1) + \mathbf{b}_2\right) \in \mathbb{R}^3
+    \label{eq:encoder}
+\end{equation}
+where $\mathbf{h}^{(L)}_W$ is the final hidden state of the second LSTM layer at the last time step $W$. The Tanh activation bounds the latent factors in $(-1, 1)$, consistent with the scaled input space and preventing gradient saturation. The hidden dimension of each LSTM layer is 64, giving 55{,}852 trainable parameters in the encoder.
+
+\subsection{Decoder}
+
+The neural decoder maps the 3-dimensional latent vector $\mathbf{z}_i$ to a predicted scaled residual $\hat{\mathbf{r}}^{\text{scaled}}_i \in \mathbb{R}^9$:
+\begin{equation}
+    \hat{\mathbf{r}}^{\text{scaled}}_i = \mathbf{W}_{\text{dec}} \cdot \tanh(\mathbf{W}_{\text{hid}}\,\mathbf{z}_i + \mathbf{b}_{\text{hid}}) + \mathbf{b}_{\text{dec}}
+    \label{eq:decoder}
+\end{equation}
+The hidden layer has dimension 32 with a Tanh activation; the output layer is linear, allowing residual predictions to take any sign. The full yield forecast is reconstructed by inverse-scaling the residual prediction and adding the DNS structural component:
+\begin{equation}
+    \hat{\mathbf{y}}_{t+h} = \hat{\mathbf{y}}^{\text{DNS}}_{t+h} + \text{ResScaler}^{-1}(\hat{\mathbf{r}}^{\text{scaled}})
+    \label{eq:reconstruction}
+\end{equation}
+
+\subsection{Loss Function}
+
+The model is trained to minimise mean squared error on the StandardScaler-normalised residuals over the training split:
+\begin{equation}
+    \mathcal{L} = \frac{1}{|\mathcal{D}_{\text{train}}|} \sum_{i \in \mathcal{D}_{\text{train}}} \left\| \hat{\mathbf{r}}^{\text{scaled}}_i - \mathbf{r}^{\text{scaled}}_i \right\|^2
+    \label{eq:loss}
+\end{equation}
+Computing the loss in scaled space ensures that all nine maturities contribute equally regardless of their absolute yield level. L2 weight decay (applied via the AdamW optimiser) provides implicit regularisation, with the weight decay coefficient tuned per horizon as listed in Table~\ref{tab:hyperparams}.
+
+\subsection{Training Procedure}
+
+The model is trained using the AdamW optimiser \citep{loshchilov2019decoupled} with gradient clipping at $\|\nabla\|_2 \leq 1.0$ to stabilise training on the noisy residual target. An early-stopping criterion monitors the test-set MSE loss with a patience of 25 epochs and restores the best-seen weights before evaluation. A separate model is trained for each forecast horizon $h \in \{1, 5, 10, 15, 20, 30\}$ trading days, with horizon-specific hyperparameters reported in Table~\ref{tab:hyperparams}. The train/test split follows a strict temporal 80/20 division with no shuffling, ensuring that no future information contaminates the training set.
+
+\begin{table}[!h]
+    \caption{Horizon-specific hyperparameters for the NS-Residual LSTM (Variant B).}
+    \label{tab:hyperparams}
+    \centering
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{lcccccc}
+        \toprule
+        \textbf{Hyperparameter} & \textbf{h=1} & \textbf{h=5} & \textbf{h=10} & \textbf{h=15} & \textbf{h=20} & \textbf{h=30} \\
+        \midrule
+        Learning rate      & 3e-4 & 3e-4 & 4e-4 & 4e-4 & 5e-4 & 5e-4 \\
+        Weight decay       & 1e-3 & 5e-4 & 3e-4 & 2e-4 & 1.5e-4 & 1e-4 \\
+        Dropout            & 0.40 & 0.35 & 0.33 & 0.32 & 0.31 & 0.30 \\
+        Max epochs         & \multicolumn{6}{c}{150} \\
+        Early stop patience & \multicolumn{6}{c}{25} \\
+        Batch size         & \multicolumn{6}{c}{32} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Performance Evaluation}
+
+\subsection{Root Mean Squared Error}
+
+The primary forecasting accuracy metric is Root Mean Squared Error (RMSE), computed in the original percentage (basis-point) space after inverse-scaling:
+\begin{equation}
+    \text{RMSE} = \sqrt{\frac{1}{T \cdot N} \sum_{t=1}^{T} \sum_{j=1}^{N} \left(\hat{y}_{t,j} - y_{t,j}\right)^2}
+    \label{eq:rmse}
+\end{equation}
+where $T$ is the number of test steps, $N = 9$ is the number of maturities, and $\hat{y}_{t,j}$ and $y_{t,j}$ are the predicted and actual yields for maturity $j$ at time $t$. RMSE is preferred over MAE because it penalises large errors more heavily — a desirable property in financial risk management where catastrophic mispricings are disproportionately costly.
+
+\subsection{Diebold-Mariano Test}
+
+To assess whether forecasting accuracy improvements over the baselines are statistically significant rather than attributable to sampling variation, we apply the Diebold-Mariano (DM) test \citep{diebold1995comparing} with the Harvey-Leybourne-Newbold (HLN) small-sample correction \citep{harvey1997testing}. For each test step $t$, the per-step squared losses are computed as:
+\begin{equation}
+    \ell^{\text{model}}_t = \frac{1}{N}\sum_{j=1}^{N}\left(\hat{y}_{t,j} - y_{t,j}\right)^2, \qquad \ell^{\text{base}}_t = \frac{1}{N}\sum_{j=1}^{N}\left(\hat{y}^{\text{base}}_{t,j} - y_{t,j}\right)^2
+    \label{eq:step_loss}
+\end{equation}
+The loss differential $d_t = \ell^{\text{base}}_t - \ell^{\text{model}}_t$ is positive when the model outperforms the baseline at step $t$. The long-run variance of $d_t$ is estimated using the Newey-West HAC estimator with $h - 1$ lags, accounting for the serial correlation inherent in $h$-step overlapping forecasts:
+\begin{equation}
+    \hat{\sigma}^2_{\text{LRV}} = \hat{\gamma}_0 + 2\sum_{k=1}^{h-1}\left(1 - \frac{k}{h}\right)\hat{\gamma}_k, \qquad \hat{\gamma}_k = \frac{1}{T}\sum_{t=k+1}^{T}(d_t - \bar{d})(d_{t-k} - \bar{d})
+    \label{eq:nw}
+\end{equation}
+The HLN-corrected DM statistic is:
+\begin{equation}
+    \text{DM}^* = \sqrt{\frac{T + 1 - 2h + T^{-1}h(h-1)}{T}} \cdot \frac{\bar{d}}{\sqrt{\hat{\sigma}^2_{\text{LRV}} / T}}
+    \label{eq:dm_hln}
+\end{equation}
+Under the null hypothesis of equal predictive accuracy, $\text{DM}^*$ follows a $t$-distribution with $T - 1$ degrees of freedom. We apply a one-sided test ($H_1$: model has lower expected loss), rejecting $H_0$ when $\text{DM}^* > 0$ and $p < 0.05$.
+
+\section{Data}
+
+\subsection{Sri Lanka Government Bond Yields}
+
+Daily government bond yield data for Sri Lanka were sourced from Investing.com, covering nine Treasury Bill and Bond maturities: 3-Month, 6-Month, 1-Year, 2-Year, 3-Year, 4-Year, 5-Year, 6-Year, and 10-Year. These nine maturities correspond to the instruments studied by \citet{dayarathne2024decomposing} and represent the most consistently traded tenors in the Sri Lanka domestic bond market. Data prior to 1 January 2010 were excluded to remove the influence of civil-war-era distortions on yield dynamics, yielding 4{,}134 trading days spanning January 2010 to May 2026.
+
+\subsection{Missing Data Imputation}
+
+Sri Lanka's domestic bond market exhibits illiquidity in certain tenors on many trading days, resulting in an 11\% missing rate across the dataset (compared to approximately 43\% when using the full 13-maturity set). Missing values were imputed using cubic spline interpolation applied cross-sectionally — that is, for each day, a cubic spline was fitted through the available maturity-yield pairs and used to estimate yields at the missing maturities. Cubic splines were chosen over linear interpolation because they preserve the smooth, differentiable curvature that the Nelson-Siegel theory requires and because they avoid the kinks that linear methods introduce at observed maturities. Days with fewer than four available maturities (insufficient for a stable spline) were filled by forward-carrying the previous day's imputed curve.
+
+\subsection{Feature Engineering and Normalisation}
+
+Yield data were normalised using MinMax scaling to the range $[-1, 1]$, fitted exclusively on the training split and applied to both training and test sets. NS factor sequences were normalised using StandardScaler (zero mean, unit variance), also fitted on training data only. A sliding window of $W = 30$ consecutive trading days was used to construct input tensors of shape $(\text{batch}, 30, 12)$. The dataset was split 80\% / 20\% in strict temporal order, with no shuffling, yielding approximately 3{,}307 training days and 827 test days.
